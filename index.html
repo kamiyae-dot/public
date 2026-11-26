@@ -831,7 +831,14 @@ $app.addEventListener("change", (ev) => { if (ev.target.id === "importFile" && e
 document.addEventListener("visibilitychange", () => { if (document.hidden && View.name === "run") save(); });
 
 /* ---------- boot ---------- */
+/* 公開期限：試験日の翌日 0:00（日本時間）以降は問題を表示しない */
+const EXPIRES_AT = Date.parse("2027-02-01T00:00:00+09:00");
+
 (async function boot() {
+  if (Date.now() >= EXPIRES_AT) {
+    $app.innerHTML = `<header class="masthead"><h1>法規ドリル</h1></header><p style="margin-top:20px">このドリルの公開は終了しました。</p>`;
+    return;
+  }
   loadLocal();
   try { await loadData(); }
   catch (e) { $app.innerHTML = `<p>問題データを読み込めませんでした。ページを再読み込みしてください。</p>`; return; }

@@ -1,0 +1,48 @@
+# 公開終了：試験日の翌日（2027-02-01 0:00 JST）に問題データを削除する。
+# main ブランチを「公開終了」ページだけの新しい履歴に置き換える（過去のコミットも main から外れる）。
+# 期限前に動いても何もしない。すでに削除済みなら何もしない。
+name: expire-publication
+
+on:
+  schedule:
+    - cron: "0 15 31 1 *"   # 1/31 15:00 UTC = 2/1 0:00 JST
+    - cron: "0 */6 1-7 2 *" # 取りこぼし対策：2/1〜2/7 に6時間ごと
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  expire:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check deadline
+        id: chk
+        run: |
+          now=$(date -u +%s)
+          exp=$(date -u -d '2027-01-31T15:00:00Z' +%s)
+          if [ "$now" -ge "$exp" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "期限前のため何もしません"; fi
+
+      - uses: actions/checkout@v4
+        if: steps.chk.outputs.go == '1'
+
+      - name: Replace main with a closed page
+        if: steps.chk.outputs.go == '1'
+        run: |
+          if [ ! -d data ]; then echo "削除済みです"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan closed
+          git rm -rq --cached .
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+          cat > index.html <<'EOF'
+          <!doctype html>
+          <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <meta name="robots" content="noindex,nofollow"><title>法規ドリル</title></head>
+          <body style="font-family:sans-serif;max-width:640px;margin:40px auto;padding:0 16px">
+          <h1>法規ドリル</h1><p>このドリルの公開は終了しました。</p></body></html>
+          EOF
+          printf '# 法規ドリル\n\n公開は終了しました。\n' > README.md
+          git add -A
+          git commit -q -m "公開終了：問題データを削除"
+          git push -f origin closed:main
