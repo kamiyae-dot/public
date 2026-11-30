@@ -1,4 +1,4 @@
-# 公開終了：試験日の翌日（2027-02-01 0:00 JST）に問題データを削除する（法規ドリル・線路設備ドリル・電気通信システムドリルとも）。
+# 公開終了：試験日の翌日（2027-02-01 0:00 JST）に問題データを削除する（法規ドリル・線路設備ドリル・電気通信システムドリル・伝送交換設備ドリルとも）。
 # main ブランチを「公開終了」ページだけの新しい履歴に置き換える（過去のコミットも main から外れる）。
 # 期限前に動いても何もしない。すでに削除済みなら何もしない。
 name: expire-publication
@@ -58,7 +58,15 @@ jobs:
           <body style="font-family:sans-serif;max-width:640px;margin:40px auto;padding:0 16px">
           <h1>電気通信システムドリル</h1><p>このドリルの公開は終了しました。</p></body></html>
           EOF
-          printf '# 法規ドリル・線路設備ドリル・電気通信システムドリル\n\n公開は終了しました。\n' > README.md
+          mkdir -p denso
+          cat > denso/index.html <<'EOF'
+          <!doctype html>
+          <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <meta name="robots" content="noindex,nofollow"><title>伝送交換設備ドリル</title></head>
+          <body style="font-family:sans-serif;max-width:640px;margin:40px auto;padding:0 16px">
+          <h1>伝送交換設備ドリル</h1><p>このドリルの公開は終了しました。</p></body></html>
+          EOF
+          printf '# 法規ドリル・線路設備ドリル・電気通信システムドリル・伝送交換設備ドリル\n\n公開は終了しました。\n' > README.md
           git add -A
           git commit -q -m "公開終了：問題データを削除"
           git push -f origin closed:main
