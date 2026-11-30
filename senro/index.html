@@ -206,6 +206,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .filters button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
 .filters button[aria-pressed="true"] { background: var(--pencil); color: var(--paper); border-color: var(--pencil); }
 
+.notice { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; line-height: 1.7; color: var(--ink); }
 .foot { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 8px; }
 .sync { display: inline-flex; align-items: center; gap: 6px; }
 .sync i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
@@ -420,6 +421,7 @@ function renderHome() {
     <div class="eyebrow">電気通信主任技術者　線路主任技術者</div>
     <h1>線路設備ドリル</h1>
     <div class="muted small">科目「${esc(m.subject)}」の過去問題演習</div>
+    <div class="muted small">出典：一般財団法人日本データ通信協会 ／ 受験勉強の私的利用に限る・再配布厳禁</div>
     ${days !== null && days >= 0 ? `<div class="countdown"><span class="small">${esc(m.nextExam.label)}（${m.nextExam.date.replace(/-/g, "/")}）まで</span><span class="big">${days}</span><span class="small">日</span></div>` : ""}
   </header>`;
 
@@ -497,6 +499,7 @@ function renderHome() {
     </div></section>`;
 
   h += `<footer class="foot">
+    <div class="notice"><b>出典・利用条件</b><br>問題・正答の出典：一般財団法人日本データ通信協会「電気通信主任技術者試験 問題・正答」。解説は同協会が作成・監修したものではありません。<br>このドリルは、本人の受験勉強（私的利用）に限って使用するものです。<b>再配布・転載・第三者への提供を固く禁じます。</b></div>
     <div>解説はAIが作成したものです。「要確認」の印がある解説は、特に教材などで確かめてください。正答は試験実施機関の公表正答に基づいています。</div>
     <div class="row">${View.confirm === "reset"
       ? `<span>すべての学習記録を消去しますか？元に戻せません。</span><button class="btn sm danger" data-act="reset">消去する</button><button class="btn sm ghost" data-act="cancel">やめる</button>`
