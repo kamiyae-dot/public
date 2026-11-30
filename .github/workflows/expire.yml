@@ -1,12 +1,17 @@
 # 公開終了：試験日の翌日（2027-02-01 0:00 JST）に問題データを削除する（法規ドリル・線路設備ドリル・電気通信システムドリル・伝送交換設備ドリルとも）。
 # main ブランチを「公開終了」ページだけの新しい履歴に置き換える（過去のコミットも main から外れる）。
-# 期限前に動いても何もしない。すでに削除済みなら何もしない。
+# main 以外のブランチ（作業用ブランチ）も削除する（問題データが残らないように）。
+# 期限前に動いても何もしない（12/25・1/10 の実行だけは下記の延命コミットを行う）。すでに削除済みなら何もしない。
+# 延命：GitHub は公開リポジトリで 60 日間動きがないと定期実行を自動停止するため、
+#       12/25 と 1/10 に小さなコミット（.github/keepalive.txt）を入れて 2/1 の実行を確実にする。
 name: expire-publication
 
 on:
   schedule:
     - cron: "0 15 31 1 *"   # 1/31 15:00 UTC = 2/1 0:00 JST
     - cron: "0 */6 1-7 2 *" # 取りこぼし対策：2/1〜2/7 に6時間ごと
+    - cron: "17 3 25 12 *"  # 延命コミット：12/25
+    - cron: "17 3 10 1 *"   # 延命コミット：1/10
   workflow_dispatch:
 
 permissions:
@@ -24,7 +29,16 @@ jobs:
           if [ "$now" -ge "$exp" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "期限前のため何もしません"; fi
 
       - uses: actions/checkout@v4
-        if: steps.chk.outputs.go == '1'
+
+      - name: Keep scheduled runs alive (before the deadline only)
+        if: steps.chk.outputs.go != '1' && github.event_name == 'schedule'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          date -u +%Y-%m-%dT%H:%M:%SZ > .github/keepalive.txt
+          git add .github/keepalive.txt
+          git commit -q -m "定期実行の延命（公開終了処理を 2/1 に確実に動かすため）"
+          git push origin HEAD:main
 
       - name: Replace main with a closed page
         if: steps.chk.outputs.go == '1'
@@ -70,3 +84,11 @@ jobs:
           git add -A
           git commit -q -m "公開終了：問題データを削除"
           git push -f origin closed:main
+
+      - name: Delete all branches other than main
+        if: steps.chk.outputs.go == '1'
+        run: |
+          git fetch -q origin '+refs/heads/*:refs/remotes/origin/*'
+          for b in $(git for-each-ref --format='%(refname:lstrip=3)' refs/remotes/origin/ | grep -vx -e main -e HEAD); do
+            echo "削除: $b"; git push origin --delete "$b"
+          done
