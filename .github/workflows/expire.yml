@@ -38,7 +38,7 @@ jobs:
           cat > index.html <<'EOF'
           <!doctype html>
           <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-          <meta name="robots" content="noindex,nofollow"><title>法規ドリル</title></head>
+          <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer"><title>法規ドリル</title></head>
           <body style="font-family:sans-serif;max-width:640px;margin:40px auto;padding:0 16px">
           <h1>法規ドリル</h1><p>このドリルの公開は終了しました。</p></body></html>
           EOF
@@ -46,7 +46,7 @@ jobs:
           cat > senro/index.html <<'EOF'
           <!doctype html>
           <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-          <meta name="robots" content="noindex,nofollow"><title>線路設備ドリル</title></head>
+          <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer"><title>線路設備ドリル</title></head>
           <body style="font-family:sans-serif;max-width:640px;margin:40px auto;padding:0 16px">
           <h1>線路設備ドリル</h1><p>このドリルの公開は終了しました。</p></body></html>
           EOF
@@ -54,7 +54,7 @@ jobs:
           cat > system/index.html <<'EOF'
           <!doctype html>
           <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-          <meta name="robots" content="noindex,nofollow"><title>電気通信システムドリル</title></head>
+          <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer"><title>電気通信システムドリル</title></head>
           <body style="font-family:sans-serif;max-width:640px;margin:40px auto;padding:0 16px">
           <h1>電気通信システムドリル</h1><p>このドリルの公開は終了しました。</p></body></html>
           EOF
@@ -62,7 +62,7 @@ jobs:
           cat > denso/index.html <<'EOF'
           <!doctype html>
           <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-          <meta name="robots" content="noindex,nofollow"><title>伝送交換設備ドリル</title></head>
+          <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer"><title>伝送交換設備ドリル</title></head>
           <body style="font-family:sans-serif;max-width:640px;margin:40px auto;padding:0 16px">
           <h1>伝送交換設備ドリル</h1><p>このドリルの公開は終了しました。</p></body></html>
           EOF
