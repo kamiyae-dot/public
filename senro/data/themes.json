@@ -1,0 +1,779 @@
+{
+ "schema": 1,
+ "themes": [
+  {
+   "id": "pon",
+   "name": "GE-PON・10G-EPON",
+   "topic": "opt"
+  },
+  {
+   "id": "access",
+   "name": "光アクセス網・CATV・FTTx",
+   "topic": "opt"
+  },
+  {
+   "id": "optnoise",
+   "name": "光伝送路の雑音・信号劣化",
+   "topic": "opt"
+  },
+  {
+   "id": "disp",
+   "name": "光ファイバの分散・分散補償",
+   "topic": "fib"
+  },
+  {
+   "id": "prop",
+   "name": "光の性質・伝搬・反射",
+   "topic": "fib"
+  },
+  {
+   "id": "device",
+   "name": "発光・受光デバイスと結合",
+   "topic": "opt"
+  },
+  {
+   "id": "passive",
+   "name": "光受動デバイス",
+   "topic": "opt"
+  },
+  {
+   "id": "mod",
+   "name": "光変調・変復調方式",
+   "topic": "opt"
+  },
+  {
+   "id": "repeater",
+   "name": "光中継伝送方式・中継器",
+   "topic": "opt"
+  },
+  {
+   "id": "amp",
+   "name": "光ファイバ増幅器（EDFAなど）",
+   "topic": "opt"
+  },
+  {
+   "id": "wdm",
+   "name": "波長分割多重（WDM）",
+   "topic": "opt"
+  },
+  {
+   "id": "nonlin",
+   "name": "非線形光学効果",
+   "topic": "opt"
+  },
+  {
+   "id": "loss",
+   "name": "光ファイバの光損失・基本パラメータ",
+   "topic": "fib"
+  },
+  {
+   "id": "fibtype",
+   "name": "光ファイバの種類・SMファイバの特性",
+   "topic": "fib"
+  },
+  {
+   "id": "band",
+   "name": "伝送帯域・MMファイバの周波数特性",
+   "topic": "fib"
+  },
+  {
+   "id": "longhaul",
+   "name": "長距離光ファイバ通信システムの設計",
+   "topic": "opt"
+  },
+  {
+   "id": "uline",
+   "name": "一様線路（一次定数・二次定数・減衰）",
+   "topic": "met"
+  },
+  {
+   "id": "reflect",
+   "name": "メタリック伝送路の反射",
+   "topic": "met"
+  },
+  {
+   "id": "xtalk",
+   "name": "平衡対ケーブルの漏話・雑音・ひずみ",
+   "topic": "met"
+  },
+  {
+   "id": "induct",
+   "name": "誘導・雷害対策・接地",
+   "topic": "met"
+  },
+  {
+   "id": "cable",
+   "name": "光ファイバケーブルの構造・材料",
+   "topic": "fib"
+  },
+  {
+   "id": "core",
+   "name": "光ファイバ心線・テープ心線の構造",
+   "topic": "fib"
+  },
+  {
+   "id": "splice",
+   "name": "光ファイバの接続（融着・メカニカル）",
+   "topic": "fib"
+  },
+  {
+   "id": "conn",
+   "name": "光コネクタ・端面研磨と反射",
+   "topic": "fib"
+  },
+  {
+   "id": "closure",
+   "name": "光クロージャ・成端箱",
+   "topic": "fib"
+  },
+  {
+   "id": "coreid",
+   "name": "光ファイバ心線対照技術",
+   "topic": "mgmt"
+  },
+  {
+   "id": "measure",
+   "name": "損失測定・OTDR・故障探索",
+   "topic": "fib"
+  },
+  {
+   "id": "water",
+   "name": "ケーブル・接続部の浸水対策",
+   "topic": "mgmt"
+  },
+  {
+   "id": "eco",
+   "name": "環境に配慮した線路設備・線路部材",
+   "topic": "mgmt"
+  },
+  {
+   "id": "laying",
+   "name": "光ファイバケーブルの布設",
+   "topic": "aer"
+  },
+  {
+   "id": "creep",
+   "name": "ケーブルの移動現象（クリーピング）",
+   "topic": "mgmt"
+  },
+  {
+   "id": "aerdmg",
+   "name": "架空ケーブルの架渉・ダンシング・損傷対策",
+   "topic": "mgmt"
+  },
+  {
+   "id": "aerload",
+   "name": "架空構造物の荷重・電柱の耐力・弛度・劣化",
+   "topic": "aer"
+  },
+  {
+   "id": "tension",
+   "name": "張力計算（管路・電柱の図問題）",
+   "topic": "aer"
+  },
+  {
+   "id": "corr",
+   "name": "線路設備の腐食・劣化・障害とその対策",
+   "topic": "mgmt"
+  },
+  {
+   "id": "mms",
+   "name": "MMS（モバイルマッピングシステム）",
+   "topic": "mgmt"
+  },
+  {
+   "id": "subsys",
+   "name": "中継光海底ケーブルシステム（WDM・伝送技術）",
+   "topic": "sub"
+  },
+  {
+   "id": "subunrep",
+   "name": "無中継光海底ケーブルシステム",
+   "topic": "sub"
+  },
+  {
+   "id": "subcable",
+   "name": "光海底ケーブルの構造・特性・給電",
+   "topic": "sub"
+  },
+  {
+   "id": "subrep",
+   "name": "光海底中継器・EDFA",
+   "topic": "sub"
+  },
+  {
+   "id": "subfault",
+   "name": "海底ケーブルの故障位置測定",
+   "topic": "sub"
+  },
+  {
+   "id": "subsurvey",
+   "name": "海底ケーブルのルート調査・探線",
+   "topic": "sub"
+  },
+  {
+   "id": "sublay",
+   "name": "海底ケーブルの敷設・埋設工法（ケーブル船の図問題を含む）",
+   "topic": "sub"
+  },
+  {
+   "id": "submaint",
+   "name": "海底ケーブルの監視・修理・陸揚局保守",
+   "topic": "sub"
+  },
+  {
+   "id": "explore",
+   "name": "埋設物の探査",
+   "topic": "civ"
+  },
+  {
+   "id": "soil",
+   "name": "土の性質・土質調査",
+   "topic": "civ"
+  },
+  {
+   "id": "tunnel",
+   "name": "とう道の構造・管理",
+   "topic": "civ"
+  },
+  {
+   "id": "duct",
+   "name": "管路・橋梁添架設備の形態・設計・施工",
+   "topic": "civ"
+  },
+  {
+   "id": "ductfix",
+   "name": "管路・マンホールの点検と補修",
+   "topic": "civ"
+  },
+  {
+   "id": "manhole",
+   "name": "マンホール・コンクリートの特徴と劣化",
+   "topic": "civ"
+  },
+  {
+   "id": "quake",
+   "name": "耐震対策・地盤の液状化",
+   "topic": "civ"
+  },
+  {
+   "id": "nopole",
+   "name": "無電柱化・電線共同溝・情報BOX",
+   "topic": "civ"
+  },
+  {
+   "id": "occupy",
+   "name": "道路占用・河川占用・土地の使用権",
+   "topic": "cons"
+  },
+  {
+   "id": "nearwork",
+   "name": "近接工事による設備事故防止",
+   "topic": "civ"
+  },
+  {
+   "id": "poleguide",
+   "name": "電柱・管路等使用ガイドライン・線路敷設の円滑化",
+   "topic": "cons"
+  },
+  {
+   "id": "safestd",
+   "name": "情報通信ネットワーク安全・信頼性基準",
+   "topic": "rel"
+  },
+  {
+   "id": "accident",
+   "name": "電気通信事故の報告制度・ガイドライン",
+   "topic": "rel"
+  },
+  {
+   "id": "netman",
+   "name": "ネットワーク構築マニュアル",
+   "topic": "cons"
+  },
+  {
+   "id": "bcm",
+   "name": "リスクマネジメント・事業継続（BCM）",
+   "topic": "rel"
+  },
+  {
+   "id": "disaster",
+   "name": "災害対策・災害時優先電話・JT-L92",
+   "topic": "rel"
+  },
+  {
+   "id": "quality",
+   "name": "品質マネジメント・品質管理手法",
+   "topic": "cons"
+  },
+  {
+   "id": "z8115",
+   "name": "JIS Z 8115 ディペンダビリティ用語",
+   "topic": "rel"
+  },
+  {
+   "id": "reltheory",
+   "name": "故障率・信頼性評価・FTA・設計技術",
+   "topic": "rel"
+  },
+  {
+   "id": "relcalc",
+   "name": "信頼性の計算（修理系・システム・MTBF）",
+   "topic": "rel"
+  },
+  {
+   "id": "maint",
+   "name": "設備保全・予防保全",
+   "topic": "rel"
+  },
+  {
+   "id": "contract",
+   "name": "請負契約・契約約款・設計図書",
+   "topic": "cons"
+  },
+  {
+   "id": "kensetsu",
+   "name": "建設業法（許可・施工管理・監理技術者）",
+   "topic": "cons"
+  },
+  {
+   "id": "sched",
+   "name": "工程表・アローダイアグラム・日程短縮",
+   "topic": "cons"
+  },
+  {
+   "id": "permit",
+   "name": "工事の届出・手続・公衆災害防止",
+   "topic": "cons"
+  },
+  {
+   "id": "waste",
+   "name": "建設副産物・廃棄物処理",
+   "topic": "safe"
+  },
+  {
+   "id": "safeorg",
+   "name": "安全衛生管理体制・作業の資格",
+   "topic": "safe"
+  },
+  {
+   "id": "height",
+   "name": "高所作業・高所作業車・墜落防止",
+   "topic": "safe"
+  },
+  {
+   "id": "oshms",
+   "name": "労働安全衛生マネジメントシステム",
+   "topic": "safe"
+  },
+  {
+   "id": "safeact",
+   "name": "安全活動・ヒューマンエラー・酸欠作業",
+   "topic": "safe"
+  },
+  {
+   "id": "isms",
+   "name": "ISMS（JIS Q 27001）",
+   "topic": "sec"
+  },
+  {
+   "id": "threat",
+   "name": "脅威・サイバー攻撃・不正アクセス手法",
+   "topic": "sec"
+  },
+  {
+   "id": "secmeas",
+   "name": "セキュリティ対策技術",
+   "topic": "sec"
+  },
+  {
+   "id": "vpn",
+   "name": "VPN・無線LANのセキュリティ",
+   "topic": "sec"
+  },
+  {
+   "id": "auth",
+   "name": "認証・デジタル署名・アクセス制御",
+   "topic": "sec"
+  },
+  {
+   "id": "policy",
+   "name": "セキュリティポリシー・ログ管理・個人情報・入退室",
+   "topic": "sec"
+  }
+ ],
+ "parts": {
+  "r08-1:1-1": "mod",
+  "r08-1:1-2": "repeater",
+  "r08-1:1-3": "optnoise",
+  "r08-1:1-4": "nonlin",
+  "r08-1:1-5": "xtalk",
+  "r08-1:2-1": "uline",
+  "r08-1:2-2": "core",
+  "r08-1:2-3": "splice",
+  "r08-1:2-4": "aerdmg",
+  "r08-1:2-5": "aerload",
+  "r08-1:3-1": "disp",
+  "r08-1:3-2": "induct",
+  "r08-1:3-3": "mms",
+  "r08-1:3-4": "corr",
+  "r08-1:3-5": "tension",
+  "r08-1:4-1": "subunrep",
+  "r08-1:4-2": "subcable",
+  "r08-1:4-3": "subsys",
+  "r08-1:4-4": "subrep",
+  "r08-1:5-1": "soil",
+  "r08-1:5-2": "explore",
+  "r08-1:5-3": "tunnel",
+  "r08-1:5-4": "nearwork",
+  "r08-1:6-1": "contract",
+  "r08-1:6-2": "sched",
+  "r08-1:6-3": "disaster",
+  "r08-1:6-4": "z8115",
+  "r08-1:6-5": "maint",
+  "r08-1:6-6": "relcalc",
+  "r08-1:7-1": "oshms",
+  "r08-1:7-2": "height",
+  "r08-1:7-3": "waste",
+  "r08-1:7-4": "permit",
+  "r08-1:7-5": "poleguide",
+  "r08-1:8-1": "auth",
+  "r08-1:8-2": "isms",
+  "r08-1:8-3": "threat",
+  "r07-2:1-1": "wdm",
+  "r07-2:1-2": "fibtype",
+  "r07-2:1-3": "xtalk",
+  "r07-2:1-4": "prop",
+  "r07-2:1-5": "loss",
+  "r07-2:2-1": "uline",
+  "r07-2:2-2": "cable",
+  "r07-2:2-3": "conn",
+  "r07-2:2-4": "laying",
+  "r07-2:2-5": "aerload",
+  "r07-2:3-1": "longhaul",
+  "r07-2:3-2": "corr",
+  "r07-2:3-3": "access",
+  "r07-2:3-4": "coreid",
+  "r07-2:3-5": "tension",
+  "r07-2:4-1": "subsys",
+  "r07-2:4-2": "submaint",
+  "r07-2:4-3": "subcable",
+  "r07-2:4-4": "sublay",
+  "r07-2:5-1": "manhole",
+  "r07-2:5-2": "duct",
+  "r07-2:5-3": "nopole",
+  "r07-2:5-4": "ductfix",
+  "r07-2:6-1": "sched",
+  "r07-2:6-2": "contract",
+  "r07-2:6-3": "safeact",
+  "r07-2:6-4": "reltheory",
+  "r07-2:6-5": "accident",
+  "r07-2:6-6": "relcalc",
+  "r07-2:7-1": "netman",
+  "r07-2:7-2": "contract",
+  "r07-2:7-3": "height",
+  "r07-2:7-4": "safestd",
+  "r07-2:7-5": "disaster",
+  "r07-2:8-1": "secmeas",
+  "r07-2:8-2": "isms",
+  "r07-2:8-3": "secmeas",
+  "r07-1:1-1": "pon",
+  "r07-1:1-2": "band",
+  "r07-1:1-3": "device",
+  "r07-1:1-4": "mod",
+  "r07-1:1-5": "amp",
+  "r07-1:2-1": "reflect",
+  "r07-1:2-2": "fibtype",
+  "r07-1:2-3": "closure",
+  "r07-1:2-4": "laying",
+  "r07-1:2-5": "aerload",
+  "r07-1:3-1": "induct",
+  "r07-1:3-2": "splice",
+  "r07-1:3-3": "creep",
+  "r07-1:3-4": "mms",
+  "r07-1:3-5": "tension",
+  "r07-1:4-1": "subsurvey",
+  "r07-1:4-2": "subrep",
+  "r07-1:4-3": "subcable",
+  "r07-1:4-4": "submaint",
+  "r07-1:5-1": "ductfix",
+  "r07-1:5-2": "soil",
+  "r07-1:5-3": "quake",
+  "r07-1:5-4": "tunnel",
+  "r07-1:6-1": "safeact",
+  "r07-1:6-2": "quality",
+  "r07-1:6-3": "sched",
+  "r07-1:6-4": "maint",
+  "r07-1:6-5": "bcm",
+  "r07-1:6-6": "relcalc",
+  "r07-1:7-1": "bcm",
+  "r07-1:7-2": "kensetsu",
+  "r07-1:7-3": "safeorg",
+  "r07-1:7-4": "permit",
+  "r07-1:7-5": "occupy",
+  "r07-1:8-1": "vpn",
+  "r07-1:8-2": "isms",
+  "r07-1:8-3": "threat",
+  "r06-2:1-1": "repeater",
+  "r06-2:1-2": "optnoise",
+  "r06-2:1-3": "access",
+  "r06-2:1-4": "prop",
+  "r06-2:1-5": "passive",
+  "r06-2:2-1": "uline",
+  "r06-2:2-2": "fibtype",
+  "r06-2:2-3": "core",
+  "r06-2:2-4": "conn",
+  "r06-2:2-5": "aerload",
+  "r06-2:3-1": "measure",
+  "r06-2:3-2": "induct",
+  "r06-2:3-3": "disp",
+  "r06-2:3-4": "access",
+  "r06-2:3-5": "aerload",
+  "r06-2:4-1": "sublay",
+  "r06-2:4-2": "subsys",
+  "r06-2:4-3": "subrep",
+  "r06-2:4-4": "subfault",
+  "r06-2:5-1": "manhole",
+  "r06-2:5-2": "duct",
+  "r06-2:5-3": "ductfix",
+  "r06-2:5-4": "nopole",
+  "r06-2:6-1": "disaster",
+  "r06-2:6-2": "poleguide",
+  "r06-2:6-3": "safestd",
+  "r06-2:6-4": "reltheory",
+  "r06-2:6-5": "reltheory",
+  "r06-2:6-6": "relcalc",
+  "r06-2:7-1": "sched",
+  "r06-2:7-2": "waste",
+  "r06-2:7-3": "kensetsu",
+  "r06-2:7-4": "oshms",
+  "r06-2:7-5": "safeact",
+  "r06-2:8-1": "secmeas",
+  "r06-2:8-2": "isms",
+  "r06-2:8-3": "threat",
+  "r06-1:1-1": "amp",
+  "r06-1:1-2": "device",
+  "r06-1:1-3": "xtalk",
+  "r06-1:1-4": "prop",
+  "r06-1:1-5": "loss",
+  "r06-1:2-1": "xtalk",
+  "r06-1:2-2": "eco",
+  "r06-1:2-3": "closure",
+  "r06-1:2-4": "aerdmg",
+  "r06-1:2-5": "aerload",
+  "r06-1:3-1": "cable",
+  "r06-1:3-2": "corr",
+  "r06-1:3-3": "measure",
+  "r06-1:3-4": "laying",
+  "r06-1:3-5": "tension",
+  "r06-1:4-1": "subcable",
+  "r06-1:4-2": "subrep",
+  "r06-1:4-3": "sublay",
+  "r06-1:4-4": "submaint",
+  "r06-1:5-1": "occupy",
+  "r06-1:5-2": "duct",
+  "r06-1:5-3": "manhole",
+  "r06-1:5-4": "tunnel",
+  "r06-1:6-1": "safestd",
+  "r06-1:6-2": "contract",
+  "r06-1:6-3": "maint",
+  "r06-1:6-4": "disaster",
+  "r06-1:6-5": "z8115",
+  "r06-1:6-6": "relcalc",
+  "r06-1:7-1": "contract",
+  "r06-1:7-2": "height",
+  "r06-1:7-3": "kensetsu",
+  "r06-1:7-4": "quality",
+  "r06-1:7-5": "sched",
+  "r06-1:8-1": "vpn",
+  "r06-1:8-2": "threat",
+  "r06-1:8-3": "auth",
+  "r05-2:1-1": "pon",
+  "r05-2:1-2": "disp",
+  "r05-2:1-3": "repeater",
+  "r05-2:1-4": "nonlin",
+  "r05-2:1-5": "device",
+  "r05-2:2-1": "uline",
+  "r05-2:2-2": "cable",
+  "r05-2:2-3": "core",
+  "r05-2:2-4": "conn",
+  "r05-2:2-5": "aerload",
+  "r05-2:3-1": "aerdmg",
+  "r05-2:3-2": "measure",
+  "r05-2:3-3": "corr",
+  "r05-2:3-4": "induct",
+  "r05-2:3-5": "tension",
+  "r05-2:4-1": "subsurvey",
+  "r05-2:4-2": "subcable",
+  "r05-2:4-3": "subsys",
+  "r05-2:4-4": "subfault",
+  "r05-2:5-1": "quake",
+  "r05-2:5-2": "nopole",
+  "r05-2:5-3": "ductfix",
+  "r05-2:5-4": "duct",
+  "r05-2:6-1": "safeorg",
+  "r05-2:6-2": "oshms",
+  "r05-2:6-3": "accident",
+  "r05-2:6-4": "bcm",
+  "r05-2:6-5": "z8115",
+  "r05-2:6-6": "relcalc",
+  "r05-2:7-1": "quality",
+  "r05-2:7-2": "netman",
+  "r05-2:7-3": "waste",
+  "r05-2:7-4": "kensetsu",
+  "r05-2:7-5": "sched",
+  "r05-2:8-1": "threat",
+  "r05-2:8-2": "policy",
+  "r05-2:8-3": "threat",
+  "r05-1:1-1": "repeater",
+  "r05-1:1-2": "xtalk",
+  "r05-1:1-3": "passive",
+  "r05-1:1-4": "prop",
+  "r05-1:1-5": "loss",
+  "r05-1:2-1": "uline",
+  "r05-1:2-2": "band",
+  "r05-1:2-3": "laying",
+  "r05-1:2-4": "splice",
+  "r05-1:2-5": "aerload",
+  "r05-1:3-1": "water",
+  "r05-1:3-2": "corr",
+  "r05-1:3-3": "access",
+  "r05-1:3-4": "corr",
+  "r05-1:3-5": "tension",
+  "r05-1:4-1": "subunrep",
+  "r05-1:4-2": "subcable",
+  "r05-1:4-3": "subrep",
+  "r05-1:4-4": "submaint",
+  "r05-1:5-1": "explore",
+  "r05-1:5-2": "ductfix",
+  "r05-1:5-3": "manhole",
+  "r05-1:5-4": "manhole",
+  "r05-1:6-1": "oshms",
+  "r05-1:6-2": "height",
+  "r05-1:6-3": "safestd",
+  "r05-1:6-4": "disaster",
+  "r05-1:6-5": "relcalc",
+  "r05-1:6-6": "relcalc",
+  "r05-1:7-1": "kensetsu",
+  "r05-1:7-2": "contract",
+  "r05-1:7-3": "sched",
+  "r05-1:7-4": "contract",
+  "r05-1:7-5": "poleguide",
+  "r05-1:8-1": "auth",
+  "r05-1:8-2": "secmeas",
+  "r05-1:8-3": "secmeas",
+  "r04-2:1-1": "wdm",
+  "r04-2:1-2": "prop",
+  "r04-2:1-3": "loss",
+  "r04-2:1-4": "amp",
+  "r04-2:1-5": "access",
+  "r04-2:2-1": "reflect",
+  "r04-2:2-2": "cable",
+  "r04-2:2-3": "splice",
+  "r04-2:2-4": "closure",
+  "r04-2:2-5": "aerload",
+  "r04-2:3-1": "longhaul",
+  "r04-2:3-2": "measure",
+  "r04-2:3-3": "coreid",
+  "r04-2:3-4": "induct",
+  "r04-2:3-5": "tension",
+  "r04-2:4-1": "subsurvey",
+  "r04-2:4-2": "submaint",
+  "r04-2:4-3": "subcable",
+  "r04-2:4-4": "sublay",
+  "r04-2:5-1": "ductfix",
+  "r04-2:5-2": "nearwork",
+  "r04-2:5-3": "nopole",
+  "r04-2:5-4": "soil",
+  "r04-2:6-1": "bcm",
+  "r04-2:6-2": "disaster",
+  "r04-2:6-3": "quality",
+  "r04-2:6-4": "safestd",
+  "r04-2:6-5": "z8115",
+  "r04-2:6-6": "relcalc",
+  "r04-2:6-7": "relcalc",
+  "r04-2:7-1": "sched",
+  "r04-2:7-2": "kensetsu",
+  "r04-2:7-3": "permit",
+  "r04-2:7-4": "quality",
+  "r04-2:7-5": "safeorg",
+  "r04-2:8-1": "policy",
+  "r04-2:8-2": "policy",
+  "r04-2:8-3": "secmeas",
+  "r04-1:1-1": "disp",
+  "r04-1:1-2": "device",
+  "r04-1:1-3": "pon",
+  "r04-1:1-4": "mod",
+  "r04-1:1-5": "repeater",
+  "r04-1:2-1": "xtalk",
+  "r04-1:2-2": "fibtype",
+  "r04-1:2-3": "fibtype",
+  "r04-1:2-4": "eco",
+  "r04-1:2-5": "aerdmg",
+  "r04-1:3-1": "aerload",
+  "r04-1:3-2": "water",
+  "r04-1:3-3": "creep",
+  "r04-1:3-4": "induct",
+  "r04-1:3-5": "tension",
+  "r04-1:4-1": "subsurvey",
+  "r04-1:4-2": "subsys",
+  "r04-1:4-3": "subunrep",
+  "r04-1:4-4": "sublay",
+  "r04-1:5-1": "nopole",
+  "r04-1:5-2": "duct",
+  "r04-1:5-3": "quake",
+  "r04-1:5-4": "tunnel",
+  "r04-1:6-1": "safestd",
+  "r04-1:6-2": "reltheory",
+  "r04-1:6-3": "contract",
+  "r04-1:6-4": "disaster",
+  "r04-1:6-5": "quality",
+  "r04-1:6-6": "relcalc",
+  "r04-1:6-7": "relcalc",
+  "r04-1:7-1": "sched",
+  "r04-1:7-2": "contract",
+  "r04-1:7-3": "occupy",
+  "r04-1:7-4": "height",
+  "r04-1:7-5": "safeorg",
+  "r04-1:8-1": "policy",
+  "r04-1:8-2": "auth",
+  "r04-1:8-3": "threat",
+  "r03-2:1-1": "pon",
+  "r03-2:1-2": "optnoise",
+  "r03-2:1-3": "disp",
+  "r03-2:1-4": "prop",
+  "r03-2:1-5": "device",
+  "r03-2:2-1": "uline",
+  "r03-2:2-2": "band",
+  "r03-2:2-3": "eco",
+  "r03-2:2-4": "conn",
+  "r03-2:2-5": "aerload",
+  "r03-2:3-1": "corr",
+  "r03-2:3-2": "water",
+  "r03-2:3-3": "coreid",
+  "r03-2:3-4": "corr",
+  "r03-2:3-5": "tension",
+  "r03-2:4-1": "subsys",
+  "r03-2:4-2": "subcable",
+  "r03-2:4-3": "subfault",
+  "r03-2:4-4": "subrep",
+  "r03-2:5-1": "duct",
+  "r03-2:5-2": "duct",
+  "r03-2:5-3": "occupy",
+  "r03-2:5-4": "explore",
+  "r03-2:6-1": "safeorg",
+  "r03-2:6-2": "maint",
+  "r03-2:6-3": "reltheory",
+  "r03-2:6-4": "relcalc",
+  "r03-2:7-1": "poleguide",
+  "r03-2:7-2": "netman",
+  "r03-2:7-3": "waste",
+  "r03-2:7-4": "sched",
+  "r03-2:7-5": "kensetsu",
+  "r03-2:7-6": "accident",
+  "r03-2:7-7": "bcm",
+  "r03-2:8-1": "vpn",
+  "r03-2:8-2": "isms",
+  "r03-2:8-3": "threat"
+ }
+}
