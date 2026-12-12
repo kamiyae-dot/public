@@ -245,7 +245,7 @@ function fmtDate(ts) { const d = new Date(ts); return `${d.getMonth() + 1}/${d.g
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
 /* ---------- data ---------- */
-const DB = { manifest: null, exams: {}, items: {}, order: [], topics: {} };
+const DB = { manifest: null, exams: {}, items: {}, order: [], topics: {}, themes: [], partTheme: {} };
 
 async function loadData() {
   const res = await fetch("data/exams.json", { cache: "no-cache" });
@@ -254,6 +254,12 @@ async function loadData() {
   const avail = DB.manifest.exams.filter((e) => e.file);
   const loaded = await Promise.all(avail.map((e) => fetch(e.file, { cache: "no-cache" }).then((r) => r.json()).catch(() => null)));
   loaded.forEach((ex) => ex && indexExam(ex));
+  // 頻出テーマ（任意）：読めなくても他の機能は通常どおり
+  const th = await fetch("data/themes.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (th && Array.isArray(th.themes) && th.parts) {
+    DB.themes = th.themes; DB.partTheme = th.parts;
+    Object.values(DB.items).forEach((I) => { I.theme = th.parts[`${I.examId}:${I.q.no}-${I.p.no}`] || null; });
+  }
 }
 
 function indexExam(ex) {
@@ -359,6 +365,43 @@ function topicStats() {
     const st = S.stats[id]; if (st) { m[t].n += st.n; m[t].c += st.c; if (st.last === 0) m[t].wrong++; }
   });
   return m;
+}
+
+/* 頻出テーマ：出題回数と前回からの空きで「次回出やすさ」を決める。
+   回の並びは 古い回=0 … 最新回=N-1、次回=N。gap = N − 最後に出た位置。
+   every ◎ほぼ毎回 : 7割以上の回で出題
+   due   △ご無沙汰 : 2回以上出題 かつ 直近2回以上続けて出ておらず、gap ≥ 平均出題間隔（N / 出題回数 を四捨五入）
+   often ○よく出る : 4割以上
+   some  ・ときどき : 2回以上 / rare まれ : 1回 */
+const TIERS = [
+  { id: "every", mark: "◎", name: "ほぼ毎回", note: "10回中7回以上出題" },
+  { id: "due", mark: "△", name: "ご無沙汰（狙い目）", note: "直近2回以上、いつもの間隔より長く出ていない" },
+  { id: "often", mark: "○", name: "よく出る", note: "10回中4〜6回出題" },
+  { id: "some", mark: "・", name: "ときどき", note: "10回中2〜3回出題" },
+  { id: "rare", mark: "", name: "まれ", note: "10回中1回だけ出題" },
+];
+const shortLabel = (label) => label.replace(/令和(\d+)年度 第(\d)回/, "R$1-$2");
+function examSeq() { return DB.manifest.exams.filter((e) => DB.exams[e.id]).map((e) => e.id).reverse(); }
+function themeStats() {
+  if (!DB.themes.length) return [];
+  const seq = examSeq(), N = seq.length;
+  const rank = Object.fromEntries(TIERS.map((t, i) => [t.id, i]));
+  const list = DB.themes.map((t) => {
+    const ids = DB.order.filter((id) => DB.items[id].theme === t.id);
+    const hits = seq.map((ex) => ids.some((id) => DB.items[id].examId === ex));
+    const count = hits.filter(Boolean).length;
+    const lastPos = hits.lastIndexOf(true);
+    const gap = N - lastPos;
+    const tier = count >= Math.ceil(N * 0.7) ? "every"
+      : count >= 2 && gap >= Math.max(3, Math.round(N / count)) ? "due"
+      : count >= Math.ceil(N * 0.4) ? "often"
+      : count >= 2 ? "some" : "rare";
+    let n = 0, c = 0, seen = 0, wrong = 0;
+    ids.forEach((id) => { const st = S.stats[id]; if (st) { seen++; n += st.n; c += st.c; if (st.last === 0) wrong++; } });
+    return { id: t.id, name: t.name, topic: t.topic, ids, hits, count, total: N, lastPos,
+      lastLabel: lastPos >= 0 ? shortLabel(DB.exams[seq[lastPos]].label) : "", gap, tier, n, c, seen, wrong };
+  });
+  return list.sort((a, b) => rank[a.tier] - rank[b.tier] || b.count - a.count || b.lastPos - a.lastPos);
 }
 
 /* ---------- sessions ---------- */
