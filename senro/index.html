@@ -532,7 +532,7 @@ function startReview(type, param) {
   else if (type === "list") { ids = param.ids; title = param.title; }
   else if (type === "quick") {
     ids = quickIds(param); if (!ids.length) return;
-    newSession("review:quick", "review", `すきま学習（${param}問）`, ids, { origin: "home" });
+    newSession("review:quick", "review", `すきま学習（${ids.length}問）`, ids, { origin: "home" });
     return openRunner("review:quick");
   }
   else if (type === "theme" || type === "pack") {
@@ -697,9 +697,11 @@ function todayHTML() {
   let h = `<section class="section"><div class="today"><div><h2>今日の学習</h2>`;
   if (DB.fc) {
     const avail = quickIds(1).length > 0, mb = masteryByStar(), q = S.sessions["review:quick"];
+    const allDone = mb[3].t > 0 && mb[3].m === mb[3].t && mb[2].m === mb[2].t && mb[1].m === mb[1].t;
     h += `<div class="lead">出題予想が高く、まだ習熟していない問題から出します（2回続けて正解で習熟）。</div></div>
       ${avail ? `<div class="go"><button class="btn lg accent" data-act="quick" data-n="5">すきま 5問<span class="small">1〜3分</span></button><button class="btn lg primary" data-act="quick" data-n="10">すきま 10問<span class="small">5分ほど</span></button></div>`
-        : `<div class="empty">予想の高い問題はすべて習熟しました。間違えた問題の復習や本番モードで仕上げましょう。</div>`}
+        : allDone ? `<div class="empty">予想の高い問題はすべて習熟しました。間違えた問題の復習や本番モードで仕上げましょう。</div>`
+        : `<div class="empty">出題予想のデータが問題と合っていません。tools/forecast.py で作り直してください。</div>`}
       ${q ? `<div class="small muted">途中のすきま学習は上の「続きから」で再開できます（新しく始めると置き換わります）。</div>` : ""}
       <div class="small muted" style="margin-bottom:-6px">出題予想別の習熟（丸の数＝予想の高さ）</div>
       <div class="mastery">${[3, 2, 1].map((n) => `${fcMark(n)}<span class="bar ${mb[n].t && mb[n].m === mb[n].t ? "ok" : ""}"><i style="width:${pct(mb[n].m, mb[n].t)}%"></i></span><span class="cnt">習熟 <b>${mb[n].m}</b> / ${mb[n].t}</span>`).join("")}</div>`;

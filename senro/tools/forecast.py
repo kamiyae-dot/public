@@ -34,6 +34,10 @@ for ex in seq:
             lines = [l for l in lines if len(l) > 25 and not l.startswith("[[img")]
             parts[k] = dict(ex=ex, slot=(q["no"], p["no"]), th=TH["parts"][k], n=len(p["items"]), words=words, lines=lines)
 
+def jsround(x):
+    """JS の Math.round と同じ丸め（0.5 は切り上げ）。Python の round(2.5)=2 とずれないように。"""
+    return int(x + 0.5)
+
 # テーマごとの集計（JS の themeStats と同じ区分判定）
 by_th = collections.defaultdict(list)
 for k, v in parts.items(): by_th[v["th"]].append(k)
@@ -41,7 +45,7 @@ info = {}
 for t, ks in by_th.items():
     hits = [any(parts[k]["ex"] == ex for k in ks) for ex in seq]
     count = sum(hits); last = max(i for i, h in enumerate(hits) if h); gap = N - last
-    avg = round(N / count) if count else N
+    avg = jsround(N / count) if count else N
     tier = ("every" if count >= -(-N * 7 // 10) else
             "due" if count >= -(-N * 4 // 10) and max(3, avg) <= gap <= 2 * avg else "other")
     a = sum(1 for ex, h in zip(seq, hits) if h and ex.endswith("-" + next_round))
