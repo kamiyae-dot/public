@@ -232,10 +232,47 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .trow .rate { font-size: 12px; color: var(--muted); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
 .trow .rate .bar { width: 48px; }
 .strip { display: flex; gap: 3px; align-items: center; }
-.sc { width: 13px; height: 11px; border-radius: 2px; border: 1px solid var(--line); background: var(--card); flex: none; }
+.sc { width: 15px; height: 12px; border-radius: 2px; border: 1px solid var(--line); background: var(--card); flex: none; }
 .sc.on { background: var(--omr); border-color: var(--omr); }
 .sc.next { border: 1.5px dashed var(--omr); background: transparent; margin-left: 4px; }
 .strip-key { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.trow .side .btn, .frow .btn { min-height: 36px; min-width: 64px; }
+.tjump { position: sticky; top: 0; z-index: 2; background: var(--paper); padding: 8px 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.tjump button { flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 13px; min-height: 34px; }
+.tjump .tmark { margin-right: 2px; }
+details.tier > summary { list-style: none; cursor: pointer; }
+details.tier > summary::-webkit-details-marker { display: none; }
+details.tier > summary .tier-head::after { content: "＋ 開く"; margin-left: auto; font-size: 12px; color: var(--muted); }
+details.tier[open] > summary .tier-head::after { content: "− 閉じる"; }
+/* 直前対策（ホーム） */
+.prep { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .prep { grid-template-columns: minmax(0, 1fr); } }
+.prep .rbtn { gap: 6px; border-left: 4px solid var(--omr); }
+.prep .rbtn .t { font-weight: 700; font-size: 16px; }
+.prep .rbtn .go { margin-top: 2px; font-weight: 700; color: var(--omr); font-size: 13px; }
+/* 予想問題 */
+.evid { border: 1px solid var(--line); background: var(--card); border-radius: var(--r); padding: 12px 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.evid div { display: flex; flex-direction: column; gap: 2px; }
+.evid b { font-family: var(--f-num); font-size: 20px; color: var(--omr); }
+.evid .cap { grid-column: 1 / -1; font-size: 12px; color: var(--muted); line-height: 1.6; }
+@media (max-width: 420px) { .evid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.qhead { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; padding: 8px 0 4px; border-bottom: 1px solid var(--ink); }
+.qhead h3 { font-size: 15px; }
+.frow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.frow:last-child { border-bottom: 0; }
+.fslot { font-family: var(--f-num); font-weight: 600; font-size: 15px; }
+.fbody { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fcand { display: flex; flex-direction: column; gap: 3px; }
+.fc { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); padding: 3px 8px; border-radius: 4px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--line) 60%, transparent) var(--w), transparent var(--w)); }
+.fc.top { color: var(--ink); font-weight: 700; background: linear-gradient(90deg, var(--omr-soft) var(--w), transparent var(--w)); }
+.fc .pc { font-family: var(--f-num); font-size: 12px; text-align: right; }
+.fc .nm { overflow-wrap: anywhere; line-height: 1.45; }
+.fq { display: flex; flex-wrap: wrap; gap: 4px; }
+.qchip { font-size: 12px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
+.qchip.peak { border-color: var(--omr); }
+.qchip.ok { background: var(--ok-soft); border-color: var(--ok); }
+.qchip.ng { background: var(--ng-soft); border-color: var(--ng); }
 .notice { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; line-height: 1.7; color: var(--ink); }
 .foot { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 8px; }
 .sync { display: inline-flex; align-items: center; gap: 6px; }
@@ -275,7 +312,7 @@ function fmtDate(ts) { const d = new Date(ts); return `${d.getMonth() + 1}/${d.g
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
 /* ---------- data ---------- */
-const DB = { manifest: null, exams: {}, items: {}, order: [], topics: {}, themes: [], partTheme: {} };
+const DB = { manifest: null, exams: {}, items: {}, order: [], topics: {}, themes: [], partTheme: {}, family: {}, partIds: {} };
 
 async function loadData() {
   const res = await fetch("data/exams.json", { cache: "no-cache" });
@@ -288,7 +325,12 @@ async function loadData() {
   const th = await fetch("data/themes.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (th && Array.isArray(th.themes) && th.parts) {
     DB.themes = th.themes; DB.partTheme = th.parts;
-    Object.values(DB.items).forEach((I) => { I.theme = th.parts[`${I.examId}:${I.q.no}-${I.p.no}`] || null; });
+    Object.values(DB.items).forEach((I) => {
+      const k = `${I.examId}:${I.q.no}-${I.p.no}`;
+      I.theme = th.parts[k] || null;
+      (DB.partIds[k] = DB.partIds[k] || []).push(I.id);
+    });
+    (th.similar || []).forEach((g) => g.forEach((k) => { DB.family[k] = g; }));
   }
 }
 
@@ -441,6 +483,86 @@ function packIds(st, kind) {
   return ts.flatMap((t) => (kind === "every" ? t.ids : t.ids.filter((id) => !S.stats[id] || S.stats[id].last === 0)));
 }
 
+/* ---------- 次回の予想問題 ----------
+   法規は小問の位置（問1(1)…問5(5)）ごとに出る法令・テーマがほぼ決まっている。
+   1) 位置ごとのテーマ予想：その位置での出題率 × 前回からの空き（平均間隔より空いているほど上げる、最大1.5倍）。
+      7割以上の回で出ているテーマは出題率のまま。
+   2) 問題の選び方：候補テーマの過去問のうち、ほぼ同じ文面の再出題（data/themes.json の similar）は最新の版だけを残し、
+      テーマ確率 × 再出題の間隔の重み（3〜6回前が多い）で並べ、位置ごとに上位3問。
+   3) 検証：過去の回について、それより前の回だけで同じ予想をして答え合わせする（fcBacktest）。 */
+const FC_LAGW = { 1: 0.1, 2: 0.4, 3: 1, 4: 0.9, 5: 0.9, 6: 0.9, 7: 0.6 };
+const FC_PER_SLOT = 3;
+const examOf = (k) => k.split(":")[0];
+const slotOf = (k) => k.split(":")[1];
+const slotNums = (sl) => sl.split("-").map(Number);
+const slotLabel = (sl) => { const [q, p] = slotNums(sl); return `問${q}(${p})`; };
+function fcSlots() {
+  return [...new Set(Object.keys(DB.partTheme).map(slotOf))]
+    .sort((a, b) => slotNums(a)[0] - slotNums(b)[0] || slotNums(a)[1] - slotNums(b)[1]);
+}
+function slotThemes(seq, T, slot) {
+  const m = {};
+  for (let i = 0; i < T; i++) {
+    const t = DB.partTheme[`${seq[i]}:${slot}`]; if (!t) continue;
+    const o = m[t] || (m[t] = { id: t, n: 0, last: -1 }); o.n++; o.last = i;
+  }
+  const list = Object.values(m).map((o) => {
+    const fr = o.n / T, gap = T - o.last, per = T / o.n;
+    return { ...o, gap, s: fr >= 0.7 ? fr : fr * Math.min(1.5, 0.4 + gap / per) };
+  });
+  const tot = list.reduce((a, o) => a + o.s, 0) || 1;
+  list.forEach((o) => { o.p = o.s / tot; });
+  return list.sort((a, b) => b.p - a.p);
+}
+function forecast(T) {
+  const seq = examSeq(); if (T === undefined) T = seq.length;
+  const pos = Object.fromEntries(seq.map((e, i) => [e, i]));
+  const keys = Object.keys(DB.partTheme).filter((k) => pos[examOf(k)] < T);
+  const isLatest = (k) => (DB.family[k] || [k]).every((o) => !(pos[examOf(o)] < T) || pos[examOf(o)] <= pos[examOf(k)]);
+  return fcSlots().map((slot) => {
+    const themes = slotThemes(seq, T, slot), cand = {};
+    themes.forEach((t) => keys.forEach((k) => {
+      if (DB.partTheme[k] !== t.id || !isLatest(k)) return;
+      const lag = T - pos[examOf(k)];
+      const w = t.p * (FC_LAGW[lag] ?? 0.4) * (slotOf(k) === slot ? 1.2 : 1);
+      if (!cand[k] || cand[k].w < w) cand[k] = { key: k, w, lag, theme: t.id };
+    }));
+    return { slot, themes, qs: Object.values(cand).sort((a, b) => b.w - a.w).slice(0, FC_PER_SLOT) };
+  });
+}
+let FCB = null;
+function fcBacktest() {
+  if (FCB) return FCB;
+  const seq = examSeq(), N = seq.length, pos = Object.fromEntries(seq.map((e, i) => [e, i]));
+  const r = { rounds: 0, slots: 0, t1: 0, t2: 0, reuse: 0, top: 0, wide: 0, wideN: 0, recent: 0, recentN: 0 };
+  const reusedIn = (T) => Object.keys(DB.partTheme).filter((k) => examOf(k) === seq[T])
+    .map((k) => (DB.family[k] || []).filter((o) => pos[examOf(o)] < T));
+  for (let T = 4; T < N; T++) {
+    const fc = forecast(T); r.rounds++;
+    const top = new Set(fc.map((s) => s.qs[0] && s.qs[0].key).filter(Boolean));
+    const wide = new Set(fc.flatMap((s) => s.qs.map((q) => q.key)));
+    r.wideN += wide.size;
+    fc.forEach((s) => {
+      const act = DB.partTheme[`${seq[T]}:${s.slot}`]; if (!act) return;
+      r.slots++; if (s.themes[0] && s.themes[0].id === act) r.t1++; if (s.themes.slice(0, 2).some((t) => t.id === act)) r.t2++;
+    });
+    reusedIn(T).forEach((prev) => {
+      if (!prev.length) return;
+      r.reuse++; if (prev.some((o) => top.has(o))) r.top++; if (prev.some((o) => wide.has(o))) r.wide++;
+    });
+  }
+  for (let T = Math.max(0, N - 2); T < N; T++) { const x = reusedIn(T); r.recentN += x.length; r.recent += x.filter((p) => p.length).length; }
+  return (FCB = r);
+}
+function fcKeys(kind) {
+  const fc = forecast();
+  const list = kind === "top" ? fc.map((s) => s.qs[0]).filter(Boolean)
+    : kind.startsWith("slot:") ? (fc.find((s) => s.slot === kind.slice(5)) || { qs: [] }).qs
+    : fc.flatMap((s) => s.qs);
+  return [...new Set(list.map((q) => q.key))];
+}
+const fcIds = (kind) => fcKeys(kind).flatMap((k) => DB.partIds[k] || []);
+
 /* ---------- sessions ---------- */
 function newSession(key, kind, title, ids, extra = {}) {
   S.sessions[key] = { key, kind, title, ids, idx: 0, answers: {}, checked: {}, elapsed: 0, createdAt: Date.now(), ...extra };
@@ -463,6 +585,15 @@ function startReview(type, param) {
   else if (type === "flag") { ids = flagIds(); title = "見直しフラグの問題"; }
   else if (type === "topic") { ids = DB.order.filter((id) => DB.items[id].topic === param); title = `分野別：${DB.topics[param]}`; }
   else if (type === "list") { ids = param.ids; title = param.title; }
+  else if (type === "fc") {
+    const key = `review:fc:${param}`;
+    if (S.sessions[key]) return openRunner(key);
+    ids = fcIds(param);
+    title = param === "top" ? "予想問題：本命（各位置1問）" : param === "wide" ? `予想問題：拡大版（各位置${FC_PER_SLOT}問）` : `予想問題：${slotLabel(param.slice(5))}`;
+    if (!ids.length) return;
+    newSession(key, "review", title, ids);
+    return openRunner(key);
+  }
   else if (type === "theme" || type === "pack") {
     const key = `review:${type}:${param}`;
     if (S.sessions[key]) return openRunner(key); // 途中のものは続きから
@@ -493,6 +624,7 @@ function render() {
   else if (View.name === "run") renderRunner();
   else if (View.name === "result") renderResult();
   else if (View.name === "themes") renderThemes();
+  else if (View.name === "forecast") renderForecast();
 }
 function goHome() {
   Object.assign(View, { name: "home", key: null, sel: null, nav: false, confirm: null });
@@ -537,6 +669,8 @@ function renderHome() {
       <div class="tile"><b>${flags}</b><span>見直しフラグ</span></div>
     </div></section>`;
 
+  h += prepHTML(days);
+
   h += `<section class="section"><div class="section-head"><h2>試験回を選ぶ</h2><span class="small muted">直近5年・10回</span></div><div class="stack">`;
   m.exams.forEach((e) => {
     const ex = DB.exams[e.id];
@@ -560,7 +694,6 @@ function renderHome() {
   });
   h += `</div></section>`;
 
-  h += themeEntryHTML();
 
   h += `<section class="section"><div class="section-head"><h2>復習する</h2></div>
     <div class="review-btns">
@@ -637,16 +770,19 @@ function chartSVG() {
 /* ---------- frequent themes ---------- */
 const tierOf = (id) => TIERS.find((t) => t.id === id);
 const evidence = (t) => `出題 ${t.count}/${t.total}回・前回 ${t.lastLabel}`;
-function themeEntryHTML() {
+function prepHTML(days) {
   const st = themeStats(); if (!st.length) return "";
   const cnt = (id) => st.filter((t) => t.tier === id).length;
-  let h = `<section class="section"><div class="section-head"><h2>頻出テーマで学ぶ</h2><span class="small muted">過去${st[0].total}回の出題傾向から</span></div>
-    <article class="exam tentry"><div class="small">次回出やすいテーマから優先して解けます。同じテーマの過去問を年度をまたいでまとめて解くので、試験直前の総仕上げに向いています。</div><div>`;
-  st.slice(0, 3).forEach((t) => {
-    h += `<div class="tpre"><span class="tmark ${t.tier}">${tierOf(t.tier).mark}</span><span>${esc(t.name)}</span><span class="ev">${evidence(t)}</span></div>`;
-  });
-  h += `</div><div class="row" style="justify-content:space-between"><span class="small muted">${st.length}テーマ（◎${cnt("every")}・△${cnt("due")}）</span><button class="btn sm primary" data-act="themes">テーマ一覧を開く</button></div></article></section>`;
-  return h;
+  const bt = fcBacktest(), nTop = fcKeys("top").length;
+  return `<section class="section"><div class="section-head"><h2>直前対策</h2><span class="small muted">過去${st[0].total}回の出題傾向から${days !== null && days >= 0 ? `・試験まで${days}日` : ""}</span></div>
+    <div class="prep">
+      <button class="rbtn tentry" data-act="forecast"><span class="t">次回の予想問題</span>
+        <span class="small">小問の位置ごとに、次回出やすい過去問を選びました。本命${nTop}問から解けます。</span>
+        <span class="small muted">直近2回は25問中およそ${Math.round((bt.recent / (bt.recentN || 1)) * 25)}問が過去問とほぼ同じ文面</span><span class="go">予想問題を開く →</span></button>
+      <button class="rbtn" data-act="themes"><span class="t">頻出テーマで学ぶ</span>
+        <span class="small">${st.length}テーマを次回出やすい順に。◎ほぼ毎回${cnt("every")}・△ご無沙汰${cnt("due")}テーマ。</span>
+        <span class="small muted">同じテーマの過去問を年度をまたいでまとめて解く</span><span class="go">テーマ一覧を開く →</span></button>
+    </div></section>`;
 }
 function stripHTML(t, seq) {
   return `<div class="strip" aria-label="${evidence(t)}">${t.hits.map((on, i) => `<i class="sc${on ? " on" : ""}" title="${esc(DB.exams[seq[i]].label)}${on ? "：出題" : ""}"></i>`).join("")}<i class="sc next" title="次回"></i></div>`;
@@ -667,7 +803,7 @@ function renderThemes() {
       <div class="howto small">
         <div>過去${seq.length}回（${shortLabel(DB.exams[seq[0]].label)}〜${shortLabel(DB.exams[seq[seq.length - 1]].label)}）の小問を${st.length}のテーマに分け、出題回数と前回からの空き具合で「次回出やすさ」を付けています。予想は過去の傾向にもとづく目安です。</div>
         <div class="tierkey">${TIERS.slice(0, 4).map((x) => `<span class="tmark ${x.id}">${x.mark}</span><span class="k">${x.name}</span><span class="muted">${x.note}</span>`).join("")}</div>
-        <div class="strip-key"><span class="strip"><i class="sc on"></i></span>出題あり <span class="strip"><i class="sc"></i></span>出題なし（左が古い回 → 右が最新回）<span class="strip"><i class="sc next"></i></span>次回</div>
+        <div class="strip-key"><span class="strip"><i class="sc on"></i></span>出題あり <span class="strip"><i class="sc"></i></span>出題なし（左が ${shortLabel(DB.exams[seq[0]].label)} → 右が ${shortLabel(DB.exams[seq[seq.length - 1]].label)}）<span class="strip"><i class="sc next"></i></span>次回</div>
       </div>
     </header>
 
@@ -678,20 +814,84 @@ function renderThemes() {
       </div></div></section>
 
     <section class="section"><div class="section-head"><h2>テーマ一覧</h2><span class="small muted">次回出やすい順</span></div>
-      <div class="filters">${[["all", "すべて"], ["todo", "未着手あり"], ["weak", "苦手（正答率60%未満）"]].map(([f, l]) => `<button data-act="tfilter" data-f="${f}" aria-pressed="${F === f}">${l}</button>`).join("")}</div>`;
+      <div class="filters">${[["all", "すべて"], ["todo", "未着手あり"], ["weak", "苦手（正答率60%未満）"]].map(([f, l]) => `<button data-act="tfilter" data-f="${f}" aria-pressed="${F === f}">${l}</button>`).join("")}</div>
+      <nav class="tjump" aria-label="ランクへ移動">${TIERS.filter((tr) => shown.some((t) => t.tier === tr.id)).map((tr) => `<button data-act="tjump" data-tier="${tr.id}"><span class="tmark ${tr.id}">${tr.mark}</span>${tr.name} ${shown.filter((t) => t.tier === tr.id).length}</button>`).join("")}</nav>`;
   if (!shown.length) h += `<div class="panel"><div class="empty">${F === "weak" ? "正答率60%未満のテーマはありません（解いたテーマだけが対象です）。" : "該当するテーマはありません。"}</div></div>`;
   TIERS.forEach((tr) => {
     const rows = shown.filter((t) => t.tier === tr.id); if (!rows.length) return;
-    h += `<div class="tier-head"><span class="tmark ${tr.id}">${tr.mark}</span><h3>${tr.name}</h3><span class="small muted">${rows.length}テーマ</span></div><div class="panel">`;
+    const fold = (tr.id === "some" || tr.id === "rare") && F === "all";
+    const head = `<div class="tier-head" id="tier-${tr.id}"><span class="tmark ${tr.id}">${tr.mark}</span><h3>${tr.name}</h3><span class="small muted">${rows.length}テーマ</span></div>`;
+    h += fold ? `<details class="tier" id="fold-${tr.id}"><summary>${head}</summary><div class="panel">` : `${head}<div class="panel">`;
     rows.forEach((t) => {
       const inProg = !!S.sessions[`review:theme:${t.id}`];
       h += `<div class="trow"><span class="tmark ${t.tier}">${tr.mark}</span>
         <div class="main"><div class="nm">${esc(t.name)}</div><div class="small muted">${evidence(t)}・${esc(DB.topics[t.topic] || "")}</div>${stripHTML(t, seq)}</div>
         <div class="side"><span class="rate">${t.n ? `<span class="bar ${rate(t) >= 60 ? "ok" : ""}"><i style="width:${rate(t)}%"></i></span>${rate(t)}%` : "未着手"}</span>
-          <button class="btn sm" data-act="rtheme" data-theme="${t.id}">${inProg ? "続き" : "解く"}<span class="small muted"> ${t.ids.length}</span></button></div></div>`;
+          <button class="btn sm" data-act="rtheme" data-theme="${t.id}">${inProg ? "続き" : "解く"}<span class="small muted"> ${t.ids.length}問</span></button></div></div>`;
     });
-    h += `</div>`;
+    h += fold ? `</div></details>` : `</div>`;
   });
+  h += `</section>`;
+  $app.innerHTML = h;
+}
+
+/* ---------- 次回の予想問題（画面） ---------- */
+function renderForecast() {
+  const m = DB.manifest, seq = examSeq();
+  if (!DB.themes.length) return goHome();
+  const days = m.nextExam ? Math.ceil((new Date(m.nextExam.date + "T00:00:00+09:00") - Date.now()) / 86400000) : null;
+  const fc = forecast(), bt = fcBacktest();
+  const tname = Object.fromEntries(DB.themes.map((t) => [t.id, t]));
+  const pc = (a, b) => Math.round((a / (b || 1)) * 100);
+  const nTop = fcIds("top").length, nWide = fcIds("wide").length;
+  const sTop = S.sessions["review:fc:top"], sWide = S.sessions["review:fc:wide"];
+  const qstate = (k) => {
+    const ids = DB.partIds[k] || []; const st = ids.map((id) => S.stats[id]).filter(Boolean);
+    if (!st.length) return ""; return st.some((x) => x.last === 0) ? "ng" : st.length === ids.length ? "ok" : "";
+  };
+
+  let h = `<div class="tbar"><button class="btn sm ghost" data-act="home">← ホーム</button><h1>次回の予想問題</h1></div>
+    <header class="masthead" style="margin-top:10px">
+      ${days !== null && days >= 0 ? `<div class="countdown"><span class="small">${esc(m.nextExam.label)}まで</span><span class="big">${days}</span><span class="small">日</span></div>` : ""}
+      <div class="howto small">
+        <div>法規は「問1は事業法」「問3(1)は用語」のように、<b>小問の位置ごとに出るテーマがほぼ決まっています</b>。位置ごとの出題パターン（出題回数と前回からの空き）でテーマを予想し、その中から<b>過去問のほぼそのままの再出題が多い「3〜6回前」の問題</b>を優先して選びました。</div>
+        <div class="muted">予想は過去の傾向にもとづく目安です。外れる位置もあるので、頻出テーマと組み合わせて使ってください。</div>
+      </div>
+    </header>
+
+    <section class="section"><div class="section-head"><h2>この予想の当たり具合</h2><span class="small muted">過去${bt.rounds}回で検証</span></div>
+      <div class="evid">
+        <div><b>${pc(bt.t1, bt.slots)}%</b><span class="small">本命テーマが的中</span></div>
+        <div><b>${pc(bt.t2, bt.slots)}%</b><span class="small">2番手までに的中</span></div>
+        <div><b>${bt.wide}/${bt.reuse}</b><span class="small">再出題を拡大版で捕捉</span></div>
+        <div class="cap">${shortLabel(DB.exams[seq[4]].label)}〜${shortLabel(DB.exams[seq[seq.length - 1]].label)}の各回を、それより前の回だけを使って同じ方法で予想し、答え合わせした結果です。実際に過去問とほぼ同じ文面で出た${bt.reuse}問のうち、本命リスト（各位置1問）に${bt.top}問、拡大版（各位置${FC_PER_SLOT}問・1回平均${Math.round(bt.wideN / (bt.rounds || 1))}問）に${bt.wide}問が入っていました。直近2回は${bt.recentN}問中${bt.recent}問が再出題です。</div>
+      </div></section>
+
+    <section class="section"><div class="pack"><div class="t">予想問題をまとめて解く</div>
+      <div class="pack-btns">
+        <button class="rbtn" data-act="rfc" data-kind="top" ${nTop ? "" : "disabled"}><span class="small">本命：各位置で最も出やすい1問${sTop ? "（続きから）" : ""}</span><b class="num">${nTop}<span class="small"> 解答</span></b><span class="small muted">本番1回分の予想セット</span></button>
+        <button class="rbtn" data-act="rfc" data-kind="wide" ${nWide ? "" : "disabled"}><span class="small">拡大版：各位置の上位${FC_PER_SLOT}問${sWide ? "（続きから）" : ""}</span><b class="num">${nWide}<span class="small"> 解答</span></b><span class="small muted">再出題の捕捉率が高い広めのセット</span></button>
+      </div></div></section>
+
+    <section class="section"><div class="section-head"><h2>位置ごとの予想</h2><span class="small muted">%は位置内でのテーマの出やすさ</span></div>
+      <div class="strip-key"><span class="qchip peak">R5-2 問1(5)・6回前</span>再出題が多い間隔（3〜6回前） <span class="qchip ok">正解済</span><span class="qchip ng">要復習</span></div>
+      <nav class="tjump" aria-label="大問へ移動">${[...new Set(fc.map((x) => slotNums(x.slot)[0]))].map((q) => `<button data-act="qjump" data-q="${q}">問${q}</button>`).join("")}</nav>`;
+  let cur = null;
+  fc.forEach((s) => {
+    const q = slotNums(s.slot)[0];
+    if (q !== cur) {
+      if (cur !== null) h += `</div>`;
+      const tps = [...new Set(fc.filter((x) => slotNums(x.slot)[0] === q).flatMap((x) => x.themes.slice(0, 1).map((t) => tname[t.id].topic)))];
+      h += `<div class="qhead" id="q-${q}"><h3>問${q}</h3><span class="small muted">${tps.map((t) => esc(DB.topics[t] || "")).join("・")}</span></div><div class="panel">`;
+      cur = q;
+    }
+    const inProg = !!S.sessions[`review:fc:slot:${s.slot}`];
+    h += `<div class="frow"><div class="fslot">${slotLabel(s.slot)}</div>
+      <button class="btn sm" data-act="rfc" data-kind="slot:${s.slot}">${inProg ? "続き" : "解く"}<span class="small muted"> ${s.qs.length}問</span></button>
+      <div class="fbody"><div class="fcand">${s.themes.slice(0, 3).map((t, i) => `<div class="fc${i ? "" : " top"}" style="--w:${Math.round(t.p * 100)}%"><span class="nm">${esc(tname[t.id].name)}</span><span class="pc">${Math.round(t.p * 100)}%</span></div>`).join("")}</div>
+        <div class="fq">${s.qs.map((x) => { const e = DB.exams[examOf(x.key)]; return `<span class="qchip ${x.lag >= 3 && x.lag <= 6 ? "peak" : ""} ${qstate(x.key)}" title="${esc(e.label)} ${slotLabel(slotOf(x.key))}：${esc(tname[x.theme].name)}">${shortLabel(e.label)} ${slotLabel(slotOf(x.key))}・${x.lag}回前</span>`; }).join("")}</div></div></div>`;
+  });
+  if (cur !== null) h += `</div>`;
   h += `</section>`;
   $app.innerHTML = h;
 }
@@ -942,6 +1142,19 @@ $app.addEventListener("click", (ev) => {
     case "rtopic": return startReview("topic", t.dataset.topic);
     case "themes": Object.assign(View, { name: "themes", confirm: null }); render(); return window.scrollTo(0, 0);
     case "tfilter": View.tfilter = t.dataset.f; return render();
+    case "tjump": {
+      const fold = document.getElementById("fold-" + t.dataset.tier); if (fold) fold.open = true;
+      const el = document.getElementById("tier-" + t.dataset.tier);
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 52, behavior: "smooth" });
+      return;
+    }
+    case "qjump": {
+      const el = document.getElementById("q-" + t.dataset.q);
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 52, behavior: "smooth" });
+      return;
+    }
+    case "forecast": Object.assign(View, { name: "forecast", confirm: null }); render(); return window.scrollTo(0, 0);
+    case "rfc": return startReview("fc", t.dataset.kind);
     case "rtheme": return startReview("theme", t.dataset.theme);
     case "pack": return startReview("pack", t.dataset.kind);
     case "home": return goHome();
