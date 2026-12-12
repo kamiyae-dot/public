@@ -275,7 +275,7 @@ function fmtDate(ts) { const d = new Date(ts); return `${d.getMonth() + 1}/${d.g
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
 /* ---------- data ---------- */
-const DB = { manifest: null, exams: {}, items: {}, order: [], topics: {}, themes: [], partTheme: {} };
+const DB = { manifest: null, exams: {}, items: {}, order: [], topics: {}, themes: [], partTheme: {}, fc: null };
 
 async function loadData() {
   const res = await fetch("data/exams.json", { cache: "no-cache" });
@@ -290,7 +290,12 @@ async function loadData() {
     DB.themes = th.themes; DB.partTheme = th.parts;
     Object.values(DB.items).forEach((I) => { I.theme = th.parts[`${I.examId}:${I.q.no}-${I.p.no}`] || null; });
   }
+  // 出題予想（任意）：tools/forecast.py が生成
+  const fc = await fetch("data/forecast.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (fc && fc.parts) DB.fc = fc;
 }
+const partKey = (I) => `${I.examId}:${I.q.no}-${I.p.no}`;
+function fcOf(id) { const I = DB.items[id]; return (DB.fc && I && DB.fc.parts[partKey(I)]) || null; }
 
 function indexExam(ex) {
   DB.exams[ex.id] = ex;
@@ -377,8 +382,32 @@ function storageNote() {
 function record(id, correct) {
   const st = S.stats[id] || { n: 0, c: 0 };
   st.n += 1; if (correct) st.c += 1;
+  st.streak = correct ? streakOf(st) + 1 : 0;
   st.last = correct ? 1 : 0; st.at = Date.now();
   S.stats[id] = st;
+}
+/* 習熟：2回続けて正解。streak の無い古い記録は「最後が正解なら1回」とみなす */
+const streakOf = (st) => (st ? (st.streak ?? (st.last === 1 ? 1 : 0)) : 0);
+const isMastered = (id) => streakOf(S.stats[id]) >= 2;
+/* すきま学習：未習熟の解答を 予想度↓ → 最後に間違い/未解答/1回正解 → スコア↓ → 収録順 で並べ、同じ小問はまとめて出す */
+function quickIds(n) {
+  if (!DB.fc) return [];
+  const pos = Object.fromEntries(DB.order.map((id, i) => [id, i]));
+  const cat = (id) => { const st = S.stats[id]; return !st ? 1 : st.last === 0 ? 0 : 2; };
+  const cand = DB.order.filter((id) => !isMastered(id) && fcOf(id));
+  cand.sort((a, b) => fcOf(b).star - fcOf(a).star || cat(a) - cat(b) || fcOf(b).s - fcOf(a).s || pos[a] - pos[b]);
+  const out = [], used = new Set();
+  for (const id of cand) {
+    if (out.length >= n) break;
+    const pk = partKey(DB.items[id]); if (used.has(pk)) continue; used.add(pk);
+    DB.order.forEach((x) => { if (partKey(DB.items[x]) === pk && !isMastered(x)) out.push(x); });
+  }
+  return out;
+}
+function masteryByStar() {
+  const r = { 3: { m: 0, t: 0 }, 2: { m: 0, t: 0 }, 1: { m: 0, t: 0 } };
+  DB.order.forEach((id) => { const f = fcOf(id); if (!f) return; r[f.star].t++; if (isMastered(id)) r[f.star].m++; });
+  return r;
 }
 const wrongIds = () => DB.order.filter((id) => S.stats[id] && S.stats[id].last === 0);
 const flagIds = () => DB.order.filter((id) => S.flags[id]);
