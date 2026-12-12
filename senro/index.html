@@ -400,12 +400,13 @@ function topicStats() {
 /* 頻出テーマ：出題回数と前回からの空きで「次回出やすさ」を決める。
    回の並びは 古い回=0 … 最新回=N-1、次回=N。gap = N − 最後に出た位置。
    every ◎ほぼ毎回 : 7割以上の回で出題
-   due   △ご無沙汰 : 2回以上出題 かつ 直近2回以上続けて出ておらず、gap ≥ 平均出題間隔（N / 出題回数 を四捨五入）
+   due   △ご無沙汰 : 4割以上の回で出題 かつ 直近2回以上続けて出ておらず、平均出題間隔（N / 出題回数 を四捨五入）≤ gap ≤ その2倍
+                    （2倍を超えて出ていないテーマは出題範囲から外れた可能性があるので狙い目にしない）
    often ○よく出る : 4割以上
    some  ・ときどき : 2回以上 / rare まれ : 1回 */
 const TIERS = [
   { id: "every", mark: "◎", name: "ほぼ毎回", note: "10回中7回以上出題" },
-  { id: "due", mark: "△", name: "ご無沙汰（狙い目）", note: "直近2回以上、いつもの間隔より長く出ていない" },
+  { id: "due", mark: "△", name: "ご無沙汰（狙い目）", note: "よく出るのに、直近2回以上いつもの間隔より長く出ていない" },
   { id: "often", mark: "○", name: "よく出る", note: "10回中4〜6回出題" },
   { id: "some", mark: "・", name: "ときどき", note: "10回中2〜3回出題" },
   { id: "rare", mark: "", name: "まれ", note: "10回中1回だけ出題" },
@@ -423,7 +424,7 @@ function themeStats() {
     const lastPos = hits.lastIndexOf(true);
     const gap = N - lastPos;
     const tier = count >= Math.ceil(N * 0.7) ? "every"
-      : count >= 2 && gap >= Math.max(3, Math.round(N / count)) ? "due"
+      : count >= Math.ceil(N * 0.4) && gap >= Math.max(3, Math.round(N / count)) && gap <= 2 * Math.round(N / count) ? "due"
       : count >= Math.ceil(N * 0.4) ? "often"
       : count >= 2 ? "some" : "rare";
     let n = 0, c = 0, seen = 0, wrong = 0;
