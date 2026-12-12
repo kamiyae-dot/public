@@ -1,0 +1,708 @@
+{
+ "schema": 1,
+ "themes": [
+  {
+   "id": "j_def",
+   "name": "事業法・施行規則の用語の定義",
+   "topic": "jigyo"
+  },
+  {
+   "id": "j_secret",
+   "name": "検閲の禁止・秘密の保護・重要通信の確保",
+   "topic": "jigyo"
+  },
+  {
+   "id": "j_urgent",
+   "name": "緊急に行うことを要する通信（施行規則）",
+   "topic": "jigyo"
+  },
+  {
+   "id": "j_univ",
+   "name": "基礎的電気通信役務（提供・契約約款・変更命令）",
+   "topic": "jigyo"
+  },
+  {
+   "id": "j_reg",
+   "name": "電気通信事業の登録・登録の取消し",
+   "topic": "jigyo"
+  },
+  {
+   "id": "j_maint",
+   "name": "電気通信設備の維持（技術基準で確保すべき事項）",
+   "topic": "jigyo"
+  },
+  {
+   "id": "j_accident",
+   "name": "業務の停止等の報告・重大な事故",
+   "topic": "jigyo"
+  },
+  {
+   "id": "j_improve",
+   "name": "業務の改善命令",
+   "topic": "jigyo"
+  },
+  {
+   "id": "j_connect",
+   "name": "電気通信回線設備との接続",
+   "topic": "jigyo"
+  },
+  {
+   "id": "j_term",
+   "name": "端末設備の接続の技術基準（事業法）",
+   "topic": "jigyo"
+  },
+  {
+   "id": "j_kanri",
+   "name": "管理規程・電気通信設備統括管理者",
+   "topic": "jigyo"
+  },
+  {
+   "id": "j_shunin",
+   "name": "主任技術者・統括管理者の義務（事業法）",
+   "topic": "jigyo"
+  },
+  {
+   "id": "j_purpose",
+   "name": "電気通信事業法の目的",
+   "topic": "jigyo"
+  },
+  {
+   "id": "s_kantoku",
+   "name": "主任技術者に監督させる事項",
+   "topic": "shunin"
+  },
+  {
+   "id": "s_koushu",
+   "name": "主任技術者の選任・届出・講習の期間",
+   "topic": "shunin"
+  },
+  {
+   "id": "s_shikaku",
+   "name": "資格者証の交付・再交付・返納",
+   "topic": "shunin"
+  },
+  {
+   "id": "d_term",
+   "name": "電波法の用語（定義・遭難通信などの区分）",
+   "topic": "denpa"
+  },
+  {
+   "id": "d_quality",
+   "name": "電波の質・受信設備の条件",
+   "topic": "denpa"
+  },
+  {
+   "id": "k_right",
+   "name": "ITU憲章：公衆の権利・責任・秘密・優先順位",
+   "topic": "kokusai"
+  },
+  {
+   "id": "k_stop",
+   "name": "ITU憲章：電気通信の停止・設備の設置運用保護",
+   "topic": "kokusai"
+  },
+  {
+   "id": "k_purpose",
+   "name": "ITU憲章：連合の目的",
+   "topic": "kokusai"
+  },
+  {
+   "id": "f_def",
+   "name": "不正アクセス禁止法：識別符号などの定義",
+   "topic": "fusei"
+  },
+  {
+   "id": "f_kanri",
+   "name": "不正アクセス禁止法：防御措置・公表",
+   "topic": "fusei"
+  },
+  {
+   "id": "f_ban",
+   "name": "不正アクセス禁止法：助長・不正要求の禁止",
+   "topic": "fusei"
+  },
+  {
+   "id": "f_purpose",
+   "name": "不正アクセス禁止法の目的",
+   "topic": "fusei"
+  },
+  {
+   "id": "sh_def",
+   "name": "電子署名法：電子署名・認証業務の定義",
+   "topic": "shomei"
+  },
+  {
+   "id": "sh_purpose",
+   "name": "電子署名法の目的",
+   "topic": "shomei"
+  },
+  {
+   "id": "e_term",
+   "name": "事業用設備規則の用語の定義",
+   "topic": "setsubi"
+  },
+  {
+   "id": "e_yobi",
+   "name": "予備機器等・故障検出",
+   "topic": "setsubi"
+  },
+  {
+   "id": "e_power",
+   "name": "電源設備・停電対策",
+   "topic": "setsubi"
+  },
+  {
+   "id": "e_fukuso",
+   "name": "異常ふくそう対策等",
+   "topic": "setsubi"
+  },
+  {
+   "id": "e_quake",
+   "name": "耐震対策・防火対策",
+   "topic": "setsubi"
+  },
+  {
+   "id": "e_bldg",
+   "name": "建築物等・屋外設備・試験機器",
+   "topic": "setsubi"
+  },
+  {
+   "id": "e_disaster",
+   "name": "大規模災害対策",
+   "topic": "setsubi"
+  },
+  {
+   "id": "e_secret",
+   "name": "秘匿措置・蓄積情報保護・プログラムの防護措置",
+   "topic": "setsubi"
+  },
+  {
+   "id": "e_damage",
+   "name": "損傷防止・機能障害の防止・漏えい対策・保安装置",
+   "topic": "setsubi"
+  },
+  {
+   "id": "e_bunkai",
+   "name": "他の電気通信設備との責任の分界",
+   "topic": "setsubi"
+  },
+  {
+   "id": "e_univ",
+   "name": "基礎的電気通信役務の設備（予備機器・停電対策）",
+   "topic": "setsubi"
+  },
+  {
+   "id": "e_kanshi",
+   "name": "アナログ電話用設備の監視信号・可聴音",
+   "topic": "setsubi"
+  },
+  {
+   "id": "e_kyuden",
+   "name": "アナログ電話用設備の電源供給・信号極性",
+   "topic": "setsubi"
+  },
+  {
+   "id": "e_ipfunc",
+   "name": "IP電話用設備・ISDNの基本機能・品質",
+   "topic": "setsubi"
+  },
+  {
+   "id": "e_emerg",
+   "name": "緊急通報を扱う設備・呼び返し",
+   "topic": "setsubi"
+  },
+  {
+   "id": "t_insul",
+   "name": "端末設備の絶縁抵抗・絶縁耐力",
+   "topic": "tanmatsu"
+  },
+  {
+   "id": "t_safety",
+   "name": "端末設備の安全性等（接地・鳴音・電波使用・音響衝撃）",
+   "topic": "tanmatsu"
+  },
+  {
+   "id": "t_haisen",
+   "name": "配線設備等（評価雑音電力・絶縁抵抗）",
+   "topic": "tanmatsu"
+  },
+  {
+   "id": "t_analog",
+   "name": "アナログ電話端末（直流回路・発信・緊急通報）",
+   "topic": "tanmatsu"
+  },
+  {
+   "id": "t_ip",
+   "name": "固定電話端末・IP電話端末・ISDN端末",
+   "topic": "tanmatsu"
+  },
+  {
+   "id": "t_mobile",
+   "name": "移動電話端末・IP移動電話端末",
+   "topic": "tanmatsu"
+  },
+  {
+   "id": "t_senyo",
+   "name": "専用通信回線設備等端末（IP）",
+   "topic": "tanmatsu"
+  },
+  {
+   "id": "y_todoke",
+   "name": "有線電気通信設備の届出",
+   "topic": "yusen"
+  },
+  {
+   "id": "y_kensa",
+   "name": "設備の検査等・技術基準・改善等の措置",
+   "topic": "yusen"
+  },
+  {
+   "id": "y_hijo",
+   "name": "非常事態における通信の確保",
+   "topic": "yusen"
+  },
+  {
+   "id": "y_mokuteki",
+   "name": "有線法の目的・本邦外にわたる設備",
+   "topic": "yusen"
+  },
+  {
+   "id": "y_term",
+   "name": "有線電気通信設備令の用語の定義",
+   "topic": "yusen"
+  },
+  {
+   "id": "y_kakuu",
+   "name": "架空電線（支持物・高さ・他人の設備との離隔）",
+   "topic": "yusen"
+  },
+  {
+   "id": "y_kaisen",
+   "name": "線路の電圧・通信回線の電力・平衡度・地中/海底電線",
+   "topic": "yusen"
+  },
+  {
+   "id": "y_okunai",
+   "name": "屋内電線と屋内強電流電線の交差・接近",
+   "topic": "yusen"
+  },
+  {
+   "id": "y_hoan",
+   "name": "保安機能（設備令施行規則）",
+   "topic": "yusen"
+  }
+ ],
+ "parts": {
+  "r03-2:1-1": "j_def",
+  "r03-2:1-2": "j_maint",
+  "r03-2:1-3": "j_reg",
+  "r03-2:1-4": "j_shunin",
+  "r03-2:1-5": "j_secret",
+  "r03-2:2-1": "s_kantoku",
+  "r03-2:2-2": "d_term",
+  "r03-2:2-3": "k_right",
+  "r03-2:2-4": "f_def",
+  "r03-2:2-5": "sh_def",
+  "r03-2:3-1": "e_term",
+  "r03-2:3-2": "e_disaster",
+  "r03-2:3-3": "e_power",
+  "r03-2:3-4": "e_fukuso",
+  "r03-2:3-5": "e_univ",
+  "r03-2:4-1": "e_kanshi",
+  "r03-2:4-2": "e_yobi",
+  "r03-2:4-3": "t_analog",
+  "r03-2:4-4": "t_insul",
+  "r03-2:4-5": "t_ip",
+  "r03-2:5-1": "y_kensa",
+  "r03-2:5-2": "y_hijo",
+  "r03-2:5-3": "y_term",
+  "r03-2:5-4": "y_kaisen",
+  "r03-2:5-5": "y_hoan",
+  "r04-1:1-1": "j_shunin",
+  "r04-1:1-2": "j_secret",
+  "r04-1:1-3": "j_univ",
+  "r04-1:1-4": "j_reg",
+  "r04-1:1-5": "j_accident",
+  "r04-1:2-1": "s_koushu",
+  "r04-1:2-2": "d_quality",
+  "r04-1:2-3": "k_purpose",
+  "r04-1:2-4": "f_purpose",
+  "r04-1:2-5": "sh_def",
+  "r04-1:3-1": "e_term",
+  "r04-1:3-2": "e_yobi",
+  "r04-1:3-3": "e_kyuden",
+  "r04-1:3-4": "e_quake",
+  "r04-1:3-5": "e_emerg",
+  "r04-1:4-1": "e_bunkai",
+  "r04-1:4-2": "e_damage",
+  "r04-1:4-3": "t_insul",
+  "r04-1:4-4": "t_safety",
+  "r04-1:4-5": "t_analog",
+  "r04-1:5-1": "y_mokuteki",
+  "r04-1:5-2": "y_todoke",
+  "r04-1:5-3": "y_term",
+  "r04-1:5-4": "y_kakuu",
+  "r04-1:5-5": "y_kakuu",
+  "r04-2:1-1": "j_def",
+  "r04-2:1-2": "j_secret",
+  "r04-2:1-3": "j_maint",
+  "r04-2:1-4": "j_improve",
+  "r04-2:1-5": "j_kanri",
+  "r04-2:2-1": "s_kantoku",
+  "r04-2:2-2": "d_term",
+  "r04-2:2-3": "k_right",
+  "r04-2:2-4": "f_ban",
+  "r04-2:2-5": "sh_purpose",
+  "r04-2:3-1": "e_term",
+  "r04-2:3-2": "e_secret",
+  "r04-2:3-3": "e_yobi",
+  "r04-2:3-4": "e_quake",
+  "r04-2:3-5": "e_bldg",
+  "r04-2:4-1": "e_disaster",
+  "r04-2:4-2": "e_kanshi",
+  "r04-2:4-3": "t_mobile",
+  "r04-2:4-4": "t_analog",
+  "r04-2:4-5": "t_safety",
+  "r04-2:5-1": "y_todoke",
+  "r04-2:5-2": "y_hijo",
+  "r04-2:5-3": "y_term",
+  "r04-2:5-4": "y_kaisen",
+  "r04-2:5-5": "y_okunai",
+  "r05-1:1-1": "j_shunin",
+  "r05-1:1-2": "j_connect",
+  "r05-1:1-3": "j_shunin",
+  "r05-1:1-4": "j_urgent",
+  "r05-1:1-5": "j_kanri",
+  "r05-1:2-1": "s_kantoku",
+  "r05-1:2-2": "d_term",
+  "r05-1:2-3": "k_stop",
+  "r05-1:2-4": "f_kanri",
+  "r05-1:2-5": "sh_def",
+  "r05-1:3-1": "e_term",
+  "r05-1:3-2": "e_secret",
+  "r05-1:3-3": "e_yobi",
+  "r05-1:3-4": "e_damage",
+  "r05-1:3-5": "e_kyuden",
+  "r05-1:4-1": "e_ipfunc",
+  "r05-1:4-2": "e_univ",
+  "r05-1:4-3": "t_insul",
+  "r05-1:4-4": "t_analog",
+  "r05-1:4-5": "t_mobile",
+  "r05-1:5-1": "y_hijo",
+  "r05-1:5-2": "y_kensa",
+  "r05-1:5-3": "y_term",
+  "r05-1:5-4": "y_kakuu",
+  "r05-1:5-5": "y_kakuu",
+  "r05-2:1-1": "j_secret",
+  "r05-2:1-2": "j_univ",
+  "r05-2:1-3": "j_reg",
+  "r05-2:1-4": "j_term",
+  "r05-2:1-5": "j_urgent",
+  "r05-2:2-1": "s_shikaku",
+  "r05-2:2-2": "d_term",
+  "r05-2:2-3": "k_stop",
+  "r05-2:2-4": "f_purpose",
+  "r05-2:2-5": "sh_def",
+  "r05-2:3-1": "e_term",
+  "r05-2:3-2": "e_yobi",
+  "r05-2:3-3": "e_quake",
+  "r05-2:3-4": "e_bldg",
+  "r05-2:3-5": "e_secret",
+  "r05-2:4-1": "e_bunkai",
+  "r05-2:4-2": "e_emerg",
+  "r05-2:4-3": "t_haisen",
+  "r05-2:4-4": "t_analog",
+  "r05-2:4-5": "t_ip",
+  "r05-2:5-1": "y_kensa",
+  "r05-2:5-2": "y_mokuteki",
+  "r05-2:5-3": "y_term",
+  "r05-2:5-4": "y_kaisen",
+  "r05-2:5-5": "y_hoan",
+  "r06-1:1-1": "j_purpose",
+  "r06-1:1-2": "j_def",
+  "r06-1:1-3": "j_accident",
+  "r06-1:1-4": "j_def",
+  "r06-1:1-5": "j_secret",
+  "r06-1:2-1": "s_koushu",
+  "r06-1:2-2": "d_term",
+  "r06-1:2-3": "k_purpose",
+  "r06-1:2-4": "f_def",
+  "r06-1:2-5": "sh_purpose",
+  "r06-1:3-1": "e_term",
+  "r06-1:3-2": "e_yobi",
+  "r06-1:3-3": "e_fukuso",
+  "r06-1:3-4": "e_bldg",
+  "r06-1:3-5": "e_power",
+  "r06-1:4-1": "e_damage",
+  "r06-1:4-2": "e_kyuden",
+  "r06-1:4-3": "t_safety",
+  "r06-1:4-4": "t_ip",
+  "r06-1:4-5": "t_senyo",
+  "r06-1:5-1": "y_mokuteki",
+  "r06-1:5-2": "y_todoke",
+  "r06-1:5-3": "y_term",
+  "r06-1:5-4": "y_kaisen",
+  "r06-1:5-5": "y_okunai",
+  "r06-2:1-1": "j_def",
+  "r06-2:1-2": "j_univ",
+  "r06-2:1-3": "j_maint",
+  "r06-2:1-4": "j_shunin",
+  "r06-2:1-5": "j_accident",
+  "r06-2:2-1": "s_kantoku",
+  "r06-2:2-2": "d_term",
+  "r06-2:2-3": "k_right",
+  "r06-2:2-4": "f_ban",
+  "r06-2:2-5": "sh_def",
+  "r06-2:3-1": "e_term",
+  "r06-2:3-2": "e_secret",
+  "r06-2:3-3": "e_quake",
+  "r06-2:3-4": "e_quake",
+  "r06-2:3-5": "e_disaster",
+  "r06-2:4-1": "e_kanshi",
+  "r06-2:4-2": "e_ipfunc",
+  "r06-2:4-3": "e_ipfunc",
+  "r06-2:4-4": "t_safety",
+  "r06-2:4-5": "t_mobile",
+  "r06-2:5-1": "y_kensa",
+  "r06-2:5-2": "y_hijo",
+  "r06-2:5-3": "y_term",
+  "r06-2:5-4": "y_kakuu",
+  "r06-2:5-5": "y_hoan",
+  "r07-1:1-1": "j_maint",
+  "r07-1:1-2": "j_kanri",
+  "r07-1:1-3": "j_connect",
+  "r07-1:1-4": "j_improve",
+  "r07-1:1-5": "j_urgent",
+  "r07-1:2-1": "s_kantoku",
+  "r07-1:2-2": "d_term",
+  "r07-1:2-3": "k_stop",
+  "r07-1:2-4": "f_kanri",
+  "r07-1:2-5": "sh_def",
+  "r07-1:3-1": "e_term",
+  "r07-1:3-2": "e_yobi",
+  "r07-1:3-3": "e_fukuso",
+  "r07-1:3-4": "e_power",
+  "r07-1:3-5": "e_secret",
+  "r07-1:4-1": "e_damage",
+  "r07-1:4-2": "e_kyuden",
+  "r07-1:4-3": "t_safety",
+  "r07-1:4-4": "t_haisen",
+  "r07-1:4-5": "t_mobile",
+  "r07-1:5-1": "y_todoke",
+  "r07-1:5-2": "y_mokuteki",
+  "r07-1:5-3": "y_term",
+  "r07-1:5-4": "y_kaisen",
+  "r07-1:5-5": "y_kakuu",
+  "r07-2:1-1": "j_def",
+  "r07-2:1-2": "j_univ",
+  "r07-2:1-3": "j_reg",
+  "r07-2:1-4": "j_maint",
+  "r07-2:1-5": "j_kanri",
+  "r07-2:2-1": "s_koushu",
+  "r07-2:2-2": "d_term",
+  "r07-2:2-3": "k_right",
+  "r07-2:2-4": "f_kanri",
+  "r07-2:2-5": "sh_def",
+  "r07-2:3-1": "e_term",
+  "r07-2:3-2": "e_yobi",
+  "r07-2:3-3": "e_bldg",
+  "r07-2:3-4": "e_fukuso",
+  "r07-2:3-5": "e_kanshi",
+  "r07-2:4-1": "e_univ",
+  "r07-2:4-2": "e_kyuden",
+  "r07-2:4-3": "t_ip",
+  "r07-2:4-4": "t_mobile",
+  "r07-2:4-5": "t_senyo",
+  "r07-2:5-1": "y_kensa",
+  "r07-2:5-2": "y_todoke",
+  "r07-2:5-3": "y_term",
+  "r07-2:5-4": "y_kaisen",
+  "r07-2:5-5": "y_okunai",
+  "r08-1:1-1": "j_univ",
+  "r08-1:1-2": "j_secret",
+  "r08-1:1-3": "j_shunin",
+  "r08-1:1-4": "j_term",
+  "r08-1:1-5": "j_urgent",
+  "r08-1:2-1": "s_shikaku",
+  "r08-1:2-2": "d_quality",
+  "r08-1:2-3": "k_right",
+  "r08-1:2-4": "f_def",
+  "r08-1:2-5": "sh_def",
+  "r08-1:3-1": "e_term",
+  "r08-1:3-2": "e_yobi",
+  "r08-1:3-3": "e_power",
+  "r08-1:3-4": "e_bldg",
+  "r08-1:3-5": "e_emerg",
+  "r08-1:4-1": "e_damage",
+  "r08-1:4-2": "e_kanshi",
+  "r08-1:4-3": "e_ipfunc",
+  "r08-1:4-4": "t_insul",
+  "r08-1:4-5": "t_ip",
+  "r08-1:5-1": "y_mokuteki",
+  "r08-1:5-2": "y_mokuteki",
+  "r08-1:5-3": "y_term",
+  "r08-1:5-4": "y_kakuu",
+  "r08-1:5-5": "y_hoan"
+ },
+ "similar": [
+  [
+   "r03-2:1-3",
+   "r05-2:1-3"
+  ],
+  [
+   "r03-2:1-4",
+   "r06-2:1-4"
+  ],
+  [
+   "r03-2:2-5",
+   "r07-1:2-5"
+  ],
+  [
+   "r03-2:3-2",
+   "r04-2:4-1",
+   "r06-2:3-5"
+  ],
+  [
+   "r03-2:3-3",
+   "r08-1:3-3"
+  ],
+  [
+   "r03-2:3-5",
+   "r05-1:4-2"
+  ],
+  [
+   "r03-2:4-1",
+   "r06-2:4-1"
+  ],
+  [
+   "r03-2:4-5",
+   "r06-1:4-4"
+  ],
+  [
+   "r03-2:5-1",
+   "r07-2:5-1"
+  ],
+  [
+   "r03-2:5-2",
+   "r05-1:5-1"
+  ],
+  [
+   "r03-2:5-5",
+   "r06-2:5-5"
+  ],
+  [
+   "r04-1:1-2",
+   "r05-2:1-1"
+  ],
+  [
+   "r04-1:2-4",
+   "r05-1:2-4"
+  ],
+  [
+   "r04-1:3-3",
+   "r07-2:4-2"
+  ],
+  [
+   "r04-1:3-5",
+   "r05-2:4-2"
+  ],
+  [
+   "r04-1:4-1",
+   "r05-2:4-1"
+  ],
+  [
+   "r04-1:5-2",
+   "r06-1:5-2",
+   "r07-2:5-2"
+  ],
+  [
+   "r04-2:1-3",
+   "r07-2:1-4"
+  ],
+  [
+   "r04-2:1-5",
+   "r07-1:1-2"
+  ],
+  [
+   "r04-2:2-3",
+   "r07-2:2-3"
+  ],
+  [
+   "r04-2:3-3",
+   "r07-1:3-2"
+  ],
+  [
+   "r04-2:4-2",
+   "r07-2:3-5"
+  ],
+  [
+   "r04-2:4-4",
+   "r05-2:4-4"
+  ],
+  [
+   "r04-2:5-1",
+   "r07-1:5-1"
+  ],
+  [
+   "r04-2:5-5",
+   "r06-1:5-5",
+   "r07-2:5-5"
+  ],
+  [
+   "r05-1:1-1",
+   "r08-1:1-3"
+  ],
+  [
+   "r05-1:1-2",
+   "r07-1:1-3"
+  ],
+  [
+   "r05-1:1-5",
+   "r07-2:1-5"
+  ],
+  [
+   "r05-1:2-5",
+   "r06-2:2-5"
+  ],
+  [
+   "r05-1:3-2",
+   "r06-2:3-2"
+  ],
+  [
+   "r05-2:1-2",
+   "r07-2:1-2"
+  ],
+  [
+   "r05-2:1-5",
+   "r08-1:1-5"
+  ],
+  [
+   "r05-2:2-1",
+   "r08-1:2-1"
+  ],
+  [
+   "r05-2:2-3",
+   "r08-1:2-3"
+  ],
+  [
+   "r05-2:3-2",
+   "r08-1:3-2"
+  ],
+  [
+   "r06-1:2-4",
+   "r08-1:2-4"
+  ],
+  [
+   "r06-1:3-3",
+   "r07-1:3-3"
+  ],
+  [
+   "r06-1:3-4",
+   "r08-1:3-4"
+  ],
+  [
+   "r06-2:4-2",
+   "r08-1:4-3"
+  ]
+ ]
+}
