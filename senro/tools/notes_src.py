@@ -48,6 +48,16 @@ def material(p):
     fill = lambda s: s
     txt = (p.get("intro", "") + "\n" + p.get("text", "")).strip()
     items = p["items"]
+    if opts == "@ABC" and len(items) == 1 and str(items[0]["answer"]).isdigit():
+        # Ａ～Ｃ形式：正答の番号（ABC_OPTIONS の順）から、どの文が正しいかを決める
+        true = ["Ａ", "Ｂ", "Ｃ", "ＡＢ", "ＡＣ", "ＢＣ", "ＡＢＣ", ""][int(items[0]["answer"]) - 1]
+        if p.get("intro"): out.append(("前提", p["intro"]))
+        for line in p.get("text", "").split("\n"):
+            line = line.strip()
+            if line[:1] in "ＡＢＣ" and line:
+                out.append(("正しい記述" if line[0] in true else "誤りの記述", line[1:].strip()))
+            elif line: out.append(("前提", line))
+        return out
     sel = lambda it: opts[int(it["answer"]) - 1] if opts and str(it["answer"]).isdigit() and 0 < int(it["answer"]) <= len(opts) else str(it["answer"])
     if p.get("text") and "{" in p["text"]:
         t = txt
