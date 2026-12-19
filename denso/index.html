@@ -12,6 +12,7 @@
   --line: #d6dad3;
   --omr: #c23a5f;        /* mark-sheet drop-out ink */
   --omr-soft: #f6e3e8;
+  --on-omr: #ffffff;
   --pencil: #26292e;     /* filled mark */
   --ok: #1d7a4b;
   --ok-soft: #e1f2e8;
@@ -26,14 +27,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #14171a; --card: #1c2024; --ink: #e7e9ec; --muted: #9ba2ab; --line: #2e333a;
-    --omr: #ef7f9c; --omr-soft: #3a2129; --pencil: #e7e9ec;
+    --omr: #ef7f9c; --omr-soft: #3a2129; --on-omr: #22080f; --pencil: #e7e9ec;
     --ok: #63c793; --ok-soft: #15301f; --ng: #f2897e; --ng-soft: #3a1c19; --flag: #e6b04a; --flag-soft: #33280f;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --paper: #14171a; --card: #1c2024; --ink: #e7e9ec; --muted: #9ba2ab; --line: #2e333a;
-  --omr: #ef7f9c; --omr-soft: #3a2129; --pencil: #e7e9ec;
+  --omr: #ef7f9c; --omr-soft: #3a2129; --on-omr: #22080f; --pencil: #e7e9ec;
   --ok: #63c793; --ok-soft: #15301f; --ng: #f2897e; --ng-soft: #3a1c19; --flag: #e6b04a; --flag-soft: #33280f;
   color-scheme: dark;
 }
@@ -64,7 +65,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .btn { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 9px 16px; font-weight: 700; font-size: 14px; line-height: 1.2; }
 .btn:hover { border-color: var(--ink); }
 .btn.primary { background: var(--pencil); color: var(--paper); border-color: var(--pencil); }
-.btn.accent { background: var(--omr); color: #fff; border-color: var(--omr); }
+.btn.accent { background: var(--omr); color: var(--on-omr); border-color: var(--omr); }
 .btn.ghost { background: transparent; }
 .btn.danger { color: var(--ng); border-color: var(--ng); background: transparent; }
 .btn:disabled { opacity: .45; cursor: default; }
@@ -81,7 +82,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .tile { background: var(--card); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tile b { font-family: var(--f-num); font-size: 20px; font-weight: 600; }
 .tile span { font-size: 12px; color: var(--muted); }
-@media (max-width: 480px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .tile { padding: 8px 8px; } .tile b { font-size: 17px; } .tile span { font-size: 11px; } }
 
 /* exam cards */
 .exam { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -108,10 +109,14 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .review-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .rbtn { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
 .rbtn b { font-family: var(--f-num); font-size: 22px; font-weight: 600; }
+.review-btns .rbtn { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 56px; padding: 8px 14px; gap: 0 8px; }
+.review-btns .rbtn b { grid-row: 1 / 3; grid-column: 2; }
 .rbtn:disabled { opacity: .5; cursor: default; }
 .rbtn:not(:disabled):hover { border-color: var(--ink); }
 
 /* chart */
+.chart.none { padding: 0; border: 0; background: none; }
+.chart.none .empty { text-align: left; padding: 0; }
 .chart { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; overflow-x: auto; }
 .chart svg { display: block; width: 100%; min-width: 320px; height: auto; }
 
@@ -206,6 +211,102 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .filters button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
 .filters button[aria-pressed="true"] { background: var(--pencil); color: var(--paper); border-color: var(--pencil); }
 
+/* today: the one prominent block on home */
+.today { background: var(--card); border: 2px solid var(--pencil); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.today .lead { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.go { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.btn.lg { min-height: 56px; font-size: 16px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.btn.lg .small { font-weight: 400; opacity: .85; font-size: 12px; }
+.mastery { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 10px; align-items: center; font-size: 13px; }
+.mastery .bar { height: 8px; }
+.mastery .cnt { font-family: var(--f-num); font-size: 13px; white-space: nowrap; }
+.mastery .cnt b { font-size: 15px; }
+.today .foot-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px dashed var(--line); padding-top: 12px; }
+.btn.link { min-height: 44px; }
+/* forecast mark: three mark-sheet ovals, filled = 予想度 */
+.fcm { display: inline-flex; gap: 2px; vertical-align: middle; }
+.fcm i { width: 11px; height: 8px; border-radius: 50%; border: 1.3px solid var(--omr); display: block; }
+.fcm i.on { background: var(--omr); }
+.why { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.why span { font-size: 12px; line-height: 1.4; padding: 2px 8px; border-radius: 999px; background: var(--omr-soft); color: var(--ink); }
+.why > .fcm { background: none; padding: 0 4px 0 0; }
+.why span.neg { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+.mastered { font-size: 12px; font-weight: 700; color: var(--ok); }
+/* exam list: one line per exam */
+.xlist { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 0 14px; }
+.xrow { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.xrow:last-child { border-bottom: 0; }
+.xrow .xn b { display: block; font-size: 15px; line-height: 1.3; }
+.xrow .xp { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.xrow .xb { display: flex; gap: 6px; }
+.xrow .pass { color: var(--ok); font-weight: 700; } .xrow .fail { color: var(--ng); font-weight: 700; }
+details.fold > summary { cursor: pointer; font-size: 13px; color: var(--ink); padding: 6px 0; min-height: 44px; display: flex; align-items: center; gap: 6px; list-style: none; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::before { content: ""; width: 0; height: 0; border-left: 6px solid var(--omr); border-top: 4px solid transparent; border-bottom: 4px solid transparent; transition: transform .15s; }
+details.fold[open] > summary::before { transform: rotate(90deg); }
+/* frequent themes */
+.tentry { border-left: 4px solid var(--omr); }
+.tpre { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 2px 6px; align-items: baseline; padding: 6px 0; border-top: 1px dashed var(--line); }
+.tpre .ev { grid-column: 2; font-size: 12px; color: var(--muted); }
+.tmark { font-weight: 700; text-align: center; }
+.tmark.every { color: var(--omr); } .tmark.due { color: var(--flag); } .tmark.often, .tmark.some, .tmark.rare { color: var(--muted); }
+.tbar { display: flex; align-items: center; gap: 10px; }
+.tbar h1 { font-size: 22px; flex: 1; }
+.howto { display: flex; flex-direction: column; gap: 6px; }
+.tierkey { display: grid; grid-template-columns: 20px auto minmax(0, 1fr); gap: 2px 8px; font-size: 13px; align-items: baseline; }
+.tierkey .k { font-weight: 700; }
+.pack { border: 2px solid var(--omr); background: var(--omr-soft); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.pack .t { font-weight: 700; }
+.pack-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pack-btns .rbtn b { font-size: 18px; }
+.pack-btns .rbtn.wide { grid-column: 1 / -1; }
+details.note { border: 1px solid var(--line); border-left: 4px solid var(--omr); border-radius: var(--r); background: var(--card); padding: 4px 14px 10px; margin-top: 12px; }
+details.note summary { cursor: pointer; font-weight: 700; padding: 8px 22px 6px 0; line-height: 1.5; list-style: none; position: relative; }
+details.note summary::-webkit-details-marker { display: none; }
+details.note summary::after { content: "開く"; position: absolute; right: 0; top: 9px; font-size: 11px; font-weight: 400; color: var(--muted); width: 22px; text-align: right; }
+details.note[open] summary::after { content: "閉じる"; width: 34px; }
+details.note summary { padding-right: 40px; }
+details.note .nchip { display: inline-block; font-size: 12px; background: var(--omr); color: var(--on-omr); border-radius: 4px; padding: 1px 6px; margin-right: 8px; vertical-align: 1px; }
+details.note ul.pts { margin: 4px 0 10px; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; line-height: 1.65; overflow-wrap: anywhere; }
+details.note ul.pts li::marker { color: var(--omr); }
+details.note sup { font-size: .72em; line-height: 0; }
+details.note .traps { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+details.note .traps .th { font-weight: 700; font-size: 13px; }
+details.note .trap { border-radius: 8px; overflow: hidden; border: 1px solid var(--line); line-height: 1.6; overflow-wrap: anywhere; }
+details.note .trap > div { display: flex; gap: 8px; padding: 6px 10px; align-items: baseline; }
+details.note .trap .w { background: var(--ng-soft); }
+details.note .trap .r { background: var(--ok-soft); font-weight: 700; }
+details.note .trap .lb { flex: none; font-size: 12px; font-weight: 700; border-radius: 4px; padding: 0 5px; color: var(--card); }
+details.note .trap .w .lb { background: var(--ng); }
+details.note .trap .r .lb { background: var(--ok); }
+details.note .ntag { font-size: 11px; font-weight: 400; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-left: 6px; color: var(--muted); white-space: nowrap; }
+details.note .nfoot { border-top: 1px dashed var(--line); padding-top: 8px; line-height: 1.6; }
+.tnote { padding: 0 0 10px; }
+.today .focus { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; }
+.today .focus .fh { font-weight: 700; }
+.today .frow { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; min-width: 0; padding: 6px 0; }
+.today .frow + .frow { border-top: 1px dashed var(--line); }
+.today .frow .fno { width: 22px; height: 22px; border-radius: 50%; background: var(--omr-soft); color: var(--omr); font-weight: 700; font-size: 12px; display: grid; place-items: center; }
+.today .frow .fb { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.today .frow .fn { font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+.today .frow .fm { display: flex; align-items: center; gap: 8px; }
+.today .frow .fm .bar { flex: 1; max-width: 120px; }
+.today .rep { line-height: 1.6; }
+@media (max-width: 520px) { .pack-btns { grid-template-columns: minmax(0, 1fr); } }
+.tier-head { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; padding: 8px 0 4px; border-bottom: 1px solid var(--ink); }
+.tier-head h3 { font-size: 15px; }
+.trow { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.trow:last-child { border-bottom: 0; }
+.trow .main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.trow .nm { font-weight: 700; line-height: 1.45; }
+.trow .side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.trow .rate { font-size: 12px; color: var(--muted); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.trow .rate .bar { width: 48px; }
+.strip { display: flex; gap: 3px; align-items: center; }
+.sc { width: 13px; height: 11px; border-radius: 2px; border: 1px solid var(--line); background: var(--card); flex: none; }
+.sc.on { background: var(--omr); border-color: var(--omr); }
+.sc.next { border: 1.5px dashed var(--omr); background: transparent; margin-left: 4px; }
+.strip-key { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
 .notice { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; line-height: 1.7; color: var(--ink); }
 .foot { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 8px; }
 .sync { display: inline-flex; align-items: center; gap: 6px; }
@@ -245,7 +346,7 @@ function fmtDate(ts) { const d = new Date(ts); return `${d.getMonth() + 1}/${d.g
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
 /* ---------- data ---------- */
-const DB = { manifest: null, exams: {}, items: {}, order: [], topics: {} };
+const DB = { manifest: null, exams: {}, items: {}, order: [], topics: {}, themes: [], partTheme: {}, fc: null, notes: null };
 
 async function loadData() {
   const res = await fetch("data/exams.json", { cache: "no-cache" });
@@ -254,7 +355,21 @@ async function loadData() {
   const avail = DB.manifest.exams.filter((e) => e.file);
   const loaded = await Promise.all(avail.map((e) => fetch(e.file, { cache: "no-cache" }).then((r) => r.json()).catch(() => null)));
   loaded.forEach((ex) => ex && indexExam(ex));
+  // 頻出テーマ（任意）：読めなくても他の機能は通常どおり
+  const th = await fetch("data/themes.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (th && Array.isArray(th.themes) && th.parts) {
+    DB.themes = th.themes; DB.partTheme = th.parts;
+    Object.values(DB.items).forEach((I) => { I.theme = th.parts[`${I.examId}:${I.q.no}-${I.p.no}`] || null; });
+  }
+  // 出題予想（任意）：tools/forecast.py が生成
+  const fc = await fetch("data/forecast.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (fc && fc.parts) DB.fc = fc;
+  // テーマの要点カード（任意）：tools/notes_src.py の材料から書き、tools/check_notes.py で検査
+  const nt = await fetch("data/notes.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (nt && nt.themes && Array.isArray(nt.order)) DB.notes = nt;
 }
+const partKey = (I) => `${I.examId}:${I.q.no}-${I.p.no}`;
+function fcOf(id) { const I = DB.items[id]; return (DB.fc && I && DB.fc.parts[partKey(I)]) || null; }
 
 function indexExam(ex) {
   DB.exams[ex.id] = ex;
@@ -341,8 +456,49 @@ function storageNote() {
 function record(id, correct) {
   const st = S.stats[id] || { n: 0, c: 0 };
   st.n += 1; if (correct) st.c += 1;
+  st.streak = correct ? streakOf(st) + 1 : 0;
   st.last = correct ? 1 : 0; st.at = Date.now();
   S.stats[id] = st;
+}
+/* 習熟：2回続けて正解。streak の無い古い記録は「最後が正解なら1回」とみなす */
+const streakOf = (st) => (st ? (st.streak ?? (st.last === 1 ? 1 : 0)) : 0);
+const isMastered = (id) => streakOf(S.stats[id]) >= 2;
+/* すきま学習：未習熟の解答を 予想度↓ → 最後に間違い/未解答/1回正解 → スコア↓ → 収録順 で並べ、同じ小問はまとめて出す */
+function quickIds(n) {
+  if (!DB.fc) return [];
+  const pos = Object.fromEntries(DB.order.map((id, i) => [id, i]));
+  const cat = (id) => { const st = S.stats[id]; return !st ? 1 : st.last === 0 ? 0 : 2; };
+  const cand = DB.order.filter((id) => !isMastered(id) && fcOf(id));
+  cand.sort((a, b) => fcOf(b).star - fcOf(a).star || cat(a) - cat(b) || fcOf(b).s - fcOf(a).s || pos[a] - pos[b]);
+  const out = [], used = new Set();
+  for (const id of cand) {
+    if (out.length >= n) break;
+    const pk = partKey(DB.items[id]); if (used.has(pk)) continue; used.add(pk);
+    DB.order.forEach((x) => { if (partKey(DB.items[x]) === pk && !isMastered(x)) out.push(x); });
+  }
+  // 同じテーマの問題を続けて出す（テーマの順は最初に選ばれた順）
+  const rank = {}; out.forEach((id) => { const t = DB.items[id].theme || "?"; if (!(t in rank)) rank[t] = Object.keys(rank).length; });
+  const at = Object.fromEntries(out.map((id, i) => [id, i]));
+  return out.sort((a, b) => rank[DB.items[a].theme || "?"] - rank[DB.items[b].theme || "?"] || at[a] - at[b]);
+}
+// 週末に固めるテーマ：要点カードの優先順（初出の小問の配点が多い順）で、習熟しきっていないものを先に
+function focusThemes(n) {
+  if (!DB.notes) return [];
+  const list = DB.notes.order.map((t) => { const ids = DB.order.filter((id) => DB.items[id].theme === t);
+    return { id: t, ids, m: ids.filter(isMastered).length }; }).filter((t) => t.ids.length && hasNote(t.id));
+  return [...list.filter((t) => t.m < t.ids.length), ...list.filter((t) => t.m === t.ids.length)].slice(0, n);
+}
+function startFocus(t) {
+  const key = `review:focus:${t}`;
+  if (S.sessions[key]) return openRunner(key);
+  const ids = DB.order.filter((id) => DB.items[id].theme === t); if (!ids.length) return;
+  newSession(key, "review", `テーマで固める：${themeName(t)}`, ids, { origin: "home" });
+  openRunner(key);
+}
+function masteryByStar() {
+  const r = { 3: { m: 0, t: 0 }, 2: { m: 0, t: 0 }, 1: { m: 0, t: 0 } };
+  DB.order.forEach((id) => { const f = fcOf(id); if (!f) return; r[f.star].t++; if (isMastered(id)) r[f.star].m++; });
+  return r;
 }
 const wrongIds = () => DB.order.filter((id) => S.stats[id] && S.stats[id].last === 0);
 const flagIds = () => DB.order.filter((id) => S.flags[id]);
@@ -359,6 +515,56 @@ function topicStats() {
     const st = S.stats[id]; if (st) { m[t].n += st.n; m[t].c += st.c; if (st.last === 0) m[t].wrong++; }
   });
   return m;
+}
+
+/* 頻出テーマ：出題回数と前回からの空きで「次回出やすさ」を決める。
+   回の並びは 古い回=0 … 最新回=N-1、次回=N。gap = N − 最後に出た位置。
+   every ◎ほぼ毎回 : 7割以上の回で出題
+   due   △ご無沙汰 : 4割以上の回で出題 かつ 直近2回以上続けて出ておらず、平均出題間隔（N / 出題回数 を四捨五入）≤ gap ≤ その2倍
+                    （2倍を超えて出ていないテーマは出題範囲から外れた可能性があるので狙い目にしない）
+   often ○よく出る : 4割以上
+   some  ・ときどき : 2回以上 / rare まれ : 1回 */
+const TIERS = [
+  { id: "every", mark: "◎", name: "ほぼ毎回", note: "10回中7回以上出題" },
+  { id: "due", mark: "△", name: "ご無沙汰（狙い目）", note: "よく出るのに、直近2回以上いつもの間隔より長く出ていない" },
+  { id: "often", mark: "○", name: "よく出る", note: "10回中4〜6回出題" },
+  { id: "some", mark: "・", name: "ときどき", note: "10回中2〜3回出題" },
+  { id: "rare", mark: "", name: "まれ", note: "10回中1回だけ出題" },
+];
+const shortLabel = (label) => label.replace(/令和(\d+)年度 第(\d)回/, "R$1-$2");
+function examSeq() { return DB.manifest.exams.filter((e) => DB.exams[e.id]).map((e) => e.id).reverse(); }
+function themeStats() {
+  if (!DB.themes.length) return [];
+  const seq = examSeq(), N = seq.length;
+  const rank = Object.fromEntries(TIERS.map((t, i) => [t.id, i]));
+  const list = DB.themes.map((t) => {
+    const ids = DB.order.filter((id) => DB.items[id].theme === t.id);
+    const hits = seq.map((ex) => ids.some((id) => DB.items[id].examId === ex));
+    const count = hits.filter(Boolean).length;
+    const lastPos = hits.lastIndexOf(true);
+    const gap = N - lastPos;
+    const tier = count >= Math.ceil(N * 0.7) ? "every"
+      : count >= Math.ceil(N * 0.4) && gap >= Math.max(3, Math.round(N / count)) && gap <= 2 * Math.round(N / count) ? "due"
+      : count >= Math.ceil(N * 0.4) ? "often"
+      : count >= 2 ? "some" : "rare";
+    let n = 0, c = 0, seen = 0, wrong = 0;
+    ids.forEach((id) => { const st = S.stats[id]; if (st) { seen++; n += st.n; c += st.c; if (st.last === 0) wrong++; } });
+    return { id: t.id, name: t.name, topic: t.topic, ids, hits, count, total: N, lastPos,
+      lastLabel: lastPos >= 0 ? shortLabel(DB.exams[seq[lastPos]].label) : "", gap, tier, n, c, seen, wrong };
+  });
+  return list.sort((a, b) => rank[a.tier] - rank[b.tier] || b.count - a.count || b.lastPos - a.lastPos);
+}
+
+/* 直前パック：every = ◎の全問、hit = ◎＋△のうち未解答か最後に間違えた問題（テーマの出やすい順に並べる）
+   rep = 過去問と同じ問題がそのまま再出題される見込みが高い小問（見込みの高い順） */
+function packIds(st, kind) {
+  if (kind === "rep") {
+    if (!DB.fc) return [];
+    const rp = (id) => fcOf(id)?.rp || 0, pos = Object.fromEntries(DB.order.map((id, i) => [id, i]));
+    return DB.order.filter((id) => rp(id) > 0).sort((a, b) => rp(b) - rp(a) || fcOf(b).star - fcOf(a).star || fcOf(b).s - fcOf(a).s || pos[a] - pos[b]);
+  }
+  const ts = st.filter((t) => (kind === "every" ? t.tier === "every" : t.tier === "every" || t.tier === "due"));
+  return ts.flatMap((t) => (kind === "every" ? t.ids : t.ids.filter((id) => !S.stats[id] || S.stats[id].last === 0)));
 }
 
 /* ---------- sessions ---------- */
@@ -383,6 +589,21 @@ function startReview(type, param) {
   else if (type === "flag") { ids = flagIds(); title = "見直しフラグの問題"; }
   else if (type === "topic") { ids = DB.order.filter((id) => DB.items[id].topic === param); title = `分野別：${DB.topics[param]}`; }
   else if (type === "list") { ids = param.ids; title = param.title; }
+  else if (type === "quick") {
+    ids = quickIds(param); if (!ids.length) return;
+    newSession("review:quick", "review", `すきま学習（${ids.length}問）`, ids, { origin: "home" });
+    return openRunner("review:quick");
+  }
+  else if (type === "theme" || type === "pack") {
+    const key = `review:${type}:${param}`;
+    if (S.sessions[key]) return openRunner(key); // 途中のものは続きから
+    const st = themeStats();
+    if (type === "theme") { const t = st.find((x) => x.id === param); if (t) { ids = t.ids.slice(); title = `頻出テーマ：${t.name}`; } }
+    else { ids = packIds(st, param); title = { every: "直前パック：◎ほぼ毎回のテーマ", hit: "直前パック：◎＋△の未着手・間違えた問題", rep: "直前パック：再出題の見込みが高い問題" }[param]; }
+    if (!ids.length) return;
+    newSession(key, "review", title, ids, { origin: "themes" });
+    return openRunner(key);
+  }
   if (!ids.length) return;
   const key = type === "topic" ? `review:topic:${param}` : `review:${type}`;
   newSession(key, "review", title, ids);
@@ -394,7 +615,7 @@ function sessionProgress(s) {
 }
 
 /* ---------- view state ---------- */
-const View = { name: "home", key: null, sel: null, nav: false, confirm: null, filter: "all", result: null, notice: null, pendingImport: null };
+const View = { tfilter: "all", name: "home", key: null, sel: null, nav: false, confirm: null, filter: "all", result: null, notice: null, pendingImport: null };
 let tick = null;
 
 function render() {
@@ -402,7 +623,20 @@ function render() {
   if (View.name === "home") renderHome();
   else if (View.name === "run") renderRunner();
   else if (View.name === "result") renderResult();
+  else if (View.name === "themes") renderThemes();
+  else if (View.name === "note") renderNote();
 }
+function renderNote() {
+  const t = View.theme; if (!hasNote(t)) return goHome();
+  const ids = DB.order.filter((id) => DB.items[id].theme === t), m = ids.filter(isMastered).length, inProg = S.sessions[`review:focus:${t}`];
+  $app.innerHTML = `<div class="tbar"><button class="btn sm ghost" data-act="home">← ホーム</button><h1>テーマで固める</h1></div>
+    <section class="section">${noteHTML(t, true)}</section>
+    <section class="section"><div class="small muted">このテーマの問題 ${ids.length}問・習熟 ${m}/${ids.length}</div>
+      <div class="row" style="margin-top:8px"><button class="btn lg primary" data-act="focusgo" data-theme="${t}">${inProg ? "続きから解く" : `このテーマの ${ids.length}問を解く`}</button>
+      <button class="btn" data-act="home">ホームへ</button></div></section>`;
+}
+function goThemes() { Object.assign(View, { name: "themes", key: null, sel: null, nav: false, confirm: null }); render(); window.scrollTo(0, 0); }
+const goOrigin = (o) => (o === "themes" && DB.themes.length ? goThemes() : goHome());
 function goHome() {
   Object.assign(View, { name: "home", key: null, sel: null, nav: false, confirm: null });
   render(); window.scrollTo(0, 0);
@@ -438,6 +672,8 @@ function renderHome() {
     h += `</section>`;
   }
 
+  h += todayHTML();
+
   h += `<section class="section"><div class="section-head"><h2>学習状況</h2><span class="small muted">収録 ${ov.total} 解答</span></div>
     <div class="tiles">
       <div class="tile"><b>${ov.seen}</b><span>解いた問題</span></div>
@@ -446,35 +682,14 @@ function renderHome() {
       <div class="tile"><b>${flags}</b><span>見直しフラグ</span></div>
     </div></section>`;
 
-  h += `<section class="section"><div class="section-head"><h2>試験回を選ぶ</h2><span class="small muted">直近5年・10回</span></div><div class="stack">`;
-  m.exams.forEach((e) => {
-    const ex = DB.exams[e.id];
-    if (!ex) {
-      h += `<div class="exam off"><div class="exam-top"><h3 class="muted">${esc(e.label)}</h3><span class="meta">未収録</span></div></div>`;
-      return;
-    }
-    const hist = S.history[ex.id] || [];
-    const best = hist.reduce((b, a) => (a.score > (b?.score ?? -1) ? a : b), null);
-    const last = hist[hist.length - 1];
-    const seen = ex.itemIds.filter((id) => S.stats[id]).length;
-    const pSess = S.sessions[`practice:${ex.id}`], eSess = S.sessions[`exam:${ex.id}`];
-    h += `<article class="exam">
-      <div class="exam-top"><div><h3>${esc(ex.label)}</h3><div class="meta">${ex.date.replace(/-/g, "/")} 実施　${ex.durationMin}分・${ex.itemIds.length}解答・${ex.maxScore}点満点（合格${ex.passScore}点）</div></div>
-        <div class="row">${best ? `<span class="scorechip ${best.score >= ex.passScore ? "pass" : "fail"}">最高 ${best.score}点</span>` : ""}${last ? `<span class="scorechip">前回 ${last.score}点</span>` : ""}</div></div>
-      <div class="bar"><i style="width:${pct(seen, ex.itemIds.length)}%"></i></div>
-      <div class="row" style="justify-content:space-between"><span class="small muted">${seen} / ${ex.itemIds.length} 解答済み</span>
-        <div class="row"><button class="btn sm" data-act="practice" data-exam="${ex.id}">${pSess ? "一問ずつ（再開）" : "一問ずつ"}</button>
-        <button class="btn sm primary" data-act="exam" data-exam="${ex.id}">${eSess ? "本番モード（再開）" : "本番モード"}</button></div></div>
-    </article>`;
-  });
-  h += `</div></section>`;
+
 
   h += `<section class="section"><div class="section-head"><h2>復習する</h2></div>
     <div class="review-btns">
       <button class="rbtn" data-act="rwrong" ${wrong ? "" : "disabled"}><span class="small">間違えた問題</span><b>${wrong}</b><span class="small muted">最後に間違えた問題だけ</span></button>
       <button class="rbtn" data-act="rflag" ${flags ? "" : "disabled"}><span class="small">見直しフラグ</span><b>${flags}</b><span class="small muted">自信なしの印を付けた問題</span></button>
     </div>
-    <div class="small muted">分野別演習（全収録回から出題）</div>
+    <details class="fold"><summary>分野別演習（全収録回から出題）を開く</summary>
     <div class="panel">`;
   DB.manifest.topics.forEach((t) => {
     const s = ts[t.id]; if (!s) return;
@@ -482,7 +697,9 @@ function renderHome() {
       <div class="bar ${s.n && pct(s.c, s.n) >= 60 ? "ok" : ""}"><i style="width:${s.n ? pct(s.c, s.n) : 0}%"></i></div>
       <button class="btn sm" data-act="rtopic" data-topic="${t.id}">解く</button></div>`;
   });
-  h += `</div></section>`;
+  h += `</div></details></section>`;
+
+  h += examListHTML();
 
   h += `<section class="section"><div class="section-head"><h2>得点推移</h2><span class="small muted">本番モードの結果</span></div>${chartSVG()}</section>`;
 
@@ -490,7 +707,7 @@ function renderHome() {
   h += `<section class="section"><div class="section-head"><h2>記録のバックアップ</h2></div>
     <div class="panel" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
       <div class="small">${esc(storageNote())}</div>
-      <div class="small muted">ブラウザの履歴やデータを消すと記録も消えます。別の端末に移すときや、念のための控えとして、ときどき書き出してください。iPhone・iPad は「ホーム画面に追加」して使うと記録が消えにくくなります。</div>
+      <details class="fold"><summary>記録が消えないようにするには</summary><div class="small muted">ブラウザの履歴やデータを消すと記録も消えます。別の端末に移すときや、念のための控えとして、ときどき書き出してください。iPhone・iPad は「ホーム画面に追加」して使うと記録が消えにくくなります。</div></details>
       ${View.notice ? `<div class="small" style="color:var(--ok);font-weight:700">${esc(View.notice)}</div>` : ""}
       ${View.confirm === "import" && pi
         ? `<div class="confirm"><div class="small">${pi.exportedAt ? fmtDate(pi.exportedAt) + " に書き出した" : ""}記録で、この端末の今の記録を置き換えます。よろしいですか？</div><div class="row"><button class="btn sm accent" data-act="doimport">置き換える</button><button class="btn sm ghost" data-act="cancel">やめる</button></div></div>`
@@ -514,7 +731,7 @@ function chartSVG() {
   const pts = [];
   Object.entries(S.history).forEach(([eid, arr]) => arr.forEach((a) => pts.push({ ...a, eid })));
   pts.sort((a, b) => a.at - b.at);
-  if (!pts.length) return `<div class="chart"><div class="empty">本番モードで採点すると、ここに得点の推移が表示されます。合格ラインは満点の60%です。</div></div>`;
+  if (!pts.length) return `<div class="chart none"><div class="empty">本番モードで採点すると、ここに得点の推移が表示されます。合格ラインは満点の60%です。</div></div>`;
   const W = 640, H = 220, L = 40, R = 14, T = 14, B = 44;
   const n = pts.length, iw = W - L - R, ih = H - T - B;
   const x = (i) => L + (n === 1 ? iw / 2 : (iw * i) / (n - 1));
@@ -539,6 +756,137 @@ function chartSVG() {
     }
   });
   return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="本番モードの得点推移">${g}</svg></div>`;
+}
+
+/* ---------- テーマの要点カード ---------- */
+const hasNote = (t) => !!(t && DB.notes && DB.notes.themes[t]);
+const themeName = (t) => (DB.themes.find((x) => x.id === t) || {}).name || t;
+function pastRefs(t) {
+  const ex = new Set(); let n = 0;
+  DB.order.forEach((id) => { const I = DB.items[id]; if (I.theme === t) ex.add(I.examId); });
+  const seq = DB.manifest.exams.map((e) => e.id).filter((e) => DB.exams[e]);
+  seq.forEach((e) => ex.has(e) && n++);
+  return { n, total: seq.length, labels: seq.filter((e) => ex.has(e)).map((e) => shortLabel(DB.exams[e].label)) };
+}
+// 「^(…)」「^n」「^−9」を上付きに、行頭の「用語：」「用語＝」を太字に（esc 済みの文に使う）
+const fmtNote = (x) => esc(x).replace(/\^\(([^)]*)\)/g, "<sup>$1</sup>").replace(/\^(−?[0-9a-zA-Zλμθ]+)/g, "<sup>$1</sup>");
+const headNote = (x) => { const m = x.match(/^([^：＝。、]{1,14})([：＝])/); return m ? `<b>${fmtNote(m[1])}</b>${m[2]}${fmtNote(x.slice(m[0].length))}` : fmtNote(x); };
+function noteHTML(t, open) {
+  if (!hasNote(t)) return "";
+  const c = DB.notes.themes[t], tag = (x) => (x.note ? `<span class="ntag">補足</span>` : ""), pr = pastRefs(t);
+  return `<details class="note" ${open ? "open" : ""}><summary><span class="nchip">要点</span>${esc(themeName(t))}</summary>
+    <ul class="pts">${(c.points || []).map((p) => `<li>${headNote(p.t)}${tag(p)}</li>`).join("")}</ul>
+    ${c.traps && c.traps.length ? `<div class="traps"><div class="th">ひっかけに注意</div>${c.traps.map((x) => `<div class="trap"><div class="w"><span class="lb">誤</span>${fmtNote(x.wrong)}</div><div class="r"><span class="lb">正</span>${fmtNote(x.right)}${tag(x)}</div></div>`).join("")}</div>` : ""}
+    <div class="nfoot small muted">過去の出題 ${pr.n}/${pr.total}回（${esc(pr.labels.join("・"))}）<br>要点は過去問の正しい記述をもとにまとめたものです。「補足」は正答の文に直接は書かれていない説明です。</div></details>`;
+}
+
+/* ---------- home blocks ---------- */
+const fcMark = (n) => `<span class="fcm" role="img" aria-label="出題予想 3段階中${n}">${[1, 2, 3].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
+const whyChips = (f) => f.why.map((w) => `<span class="${/少なめ/.test(w) ? "neg" : ""}">${esc(w)}</span>`).join("");
+/* 再出題の見込み（過去問とほぼ同じ問題が次回もう一度出る数）と、その予想を過去の回で試した結果 */
+function repeatHTML() {
+  const r = DB.fc && DB.fc.repeat; if (!r || !r.backtest) return "";
+  const b = r.backtest; if (!b.picked) return "";
+  return `<div class="rep small"><b>次回の再出題 見込み 約${Math.round(r.expected)}小問</b>（過去問とほぼ同じ問題）。直近${b.rounds}回で試すと、直前パック「再出題の見込みが高い問題」と同じ選び方（毎回約${Math.round(b.picked / b.rounds)}小問）に、実際の再出題の<b>${pct(b.hit, b.rep)}%</b>が入りました。</div>`;
+}
+function todayHTML() {
+  if (!DB.fc && !DB.themes.length) return "";
+  let h = `<section class="section"><div class="today"><div><h2>今日の学習</h2>`;
+  if (DB.fc) {
+    const avail = quickIds(1).length > 0, mb = masteryByStar(), q = S.sessions["review:quick"];
+    const allDone = mb[3].t > 0 && mb[3].m === mb[3].t && mb[2].m === mb[2].t && mb[1].m === mb[1].t;
+    h += `<div class="lead">出題予想が高く、まだ習熟していない問題から出します（2回続けて正解で習熟）。</div></div>
+      ${avail ? `<div class="go"><button class="btn lg accent" data-act="quick" data-n="5">すきま 5問<span class="small">1〜3分</span></button><button class="btn lg primary" data-act="quick" data-n="10">すきま 10問<span class="small">5分ほど</span></button></div>`
+        : allDone ? `<div class="empty">予想の高い問題はすべて習熟しました。間違えた問題の復習や本番モードで仕上げましょう。</div>`
+        : `<div class="empty">出題予想のデータが問題と合っていません。tools/forecast.py で作り直してください。</div>`}
+      ${q ? `<div class="small muted">途中のすきま学習は上の「続きから」で再開できます（新しく始めると置き換わります）。</div>` : ""}
+      ${repeatHTML()}
+      <div class="small muted" style="margin-bottom:-6px">出題予想別の習熟（丸の数＝予想の高さ）</div>
+      <div class="mastery">${[3, 2, 1].map((n) => `${fcMark(n)}<span class="bar ${mb[n].t && mb[n].m === mb[n].t ? "ok" : ""}"><i style="width:${pct(mb[n].m, mb[n].t)}%"></i></span><span class="cnt">習熟 <b>${mb[n].m}</b> / ${mb[n].t}</span>`).join("")}</div>`;
+  } else h += `</div>`;
+  const ft = focusThemes(3);
+  if (ft.length) {
+    h += `<div class="focus"><div class="fh">週末に：テーマで固める</div>
+      <div class="small muted">試験で初めて出る問題に強いテーマから。要点を読んでから、そのテーマの全問を解きます。</div>
+      ${ft.map((t, i) => `<div class="frow"><span class="fno num">${i + 1}</span><div class="fb"><div class="fn">${esc(themeName(t.id))}</div>
+        <div class="fm"><span class="bar ${t.m === t.ids.length ? "ok" : ""}"><i style="width:${pct(t.m, t.ids.length)}%"></i></span><span class="small muted num">習熟 ${t.m}/${t.ids.length}</span></div></div>
+        <button class="btn sm" data-act="focus" data-theme="${t.id}">${S.sessions[`review:focus:${t.id}`] ? "続き" : "要点から"}</button></div>`).join("")}</div>`;
+  }
+  if (DB.themes.length) {
+    const st = themeStats(), cnt = (id) => st.filter((t) => t.tier === id).length;
+    h += `<div class="foot-row"><button class="btn link" style="flex:1" data-act="themes">試験2週間前から：頻出テーマ・直前パック（◎${cnt("every")}・△${cnt("due")}）</button></div>`;
+  }
+  return h + `</div></section>`;
+}
+function examListHTML() {
+  const m = DB.manifest, any = Object.values(DB.exams)[0];
+  let h = `<section class="section"><div class="section-head"><h2>試験回を選ぶ</h2><span class="small muted">${any ? `${any.durationMin}分・${any.itemIds.length}解答・合格${any.passScore}/${any.maxScore}点` : ""}</span></div><div class="xlist">`;
+  m.exams.forEach((e) => {
+    const ex = DB.exams[e.id];
+    if (!ex) { h += `<div class="xrow"><div class="xn"><b class="muted">${esc(shortLabel(e.label))}</b></div><span class="small muted">未収録</span><span></span></div>`; return; }
+    const hist = S.history[ex.id] || [];
+    const best = hist.reduce((b, a) => (a.score > (b?.score ?? -1) ? a : b), null);
+    const seen = ex.itemIds.filter((id) => S.stats[id]).length;
+    const pS = S.sessions[`practice:${ex.id}`], eS = S.sessions[`exam:${ex.id}`];
+    h += `<div class="xrow"><div class="xn"><b title="${esc(ex.label)}（${ex.date.slice(0, 7).replace("-", "/")}実施）">${esc(shortLabel(ex.label))}</b></div>
+      <div class="xp"><div class="bar"><i style="width:${pct(seen, ex.itemIds.length)}%"></i></div><span class="meta"><span class="num">${seen}/${ex.itemIds.length}</span>${best ? `・最高 <span class="${best.score >= ex.passScore ? "pass" : "fail"}">${best.score}点</span>` : ""}</span></div>
+      <div class="xb"><button class="btn sm" data-act="practice" data-exam="${ex.id}" aria-label="${esc(ex.label)} 一問ずつ">${pS ? "続き" : "一問ずつ"}</button><button class="btn sm primary" data-act="exam" data-exam="${ex.id}" aria-label="${esc(ex.label)} 本番モード">${eS ? "再開" : "本番"}</button></div></div>`;
+  });
+  return h + `</div></section>`;
+}
+
+/* ---------- frequent themes ---------- */
+const tierOf = (id) => TIERS.find((t) => t.id === id);
+const evidence = (t) => `出題 ${t.count}/${t.total}回・前回 ${t.lastLabel}`;
+function stripHTML(t, seq) {
+  return `<div class="strip" aria-label="${evidence(t)}">${t.hits.map((on, i) => `<i class="sc${on ? " on" : ""}" title="${esc(DB.exams[seq[i]].label)}${on ? "：出題" : ""}"></i>`).join("")}<i class="sc next" title="次回"></i></div>`;
+}
+function renderThemes() {
+  const m = DB.manifest, st = themeStats(), seq = examSeq();
+  if (!st.length) return goHome();
+  const days = m.nextExam ? Math.ceil((new Date(m.nextExam.date + "T00:00:00+09:00") - Date.now()) / 86400000) : null;
+  const rate = (t) => pct(t.c, t.n);
+  const pEvery = packIds(st, "every").length, pHit = packIds(st, "hit").length, pRep = packIds(st, "rep").length;
+  const sEvery = S.sessions["review:pack:every"], sHit = S.sessions["review:pack:hit"], sRep = S.sessions["review:pack:rep"];
+  const F = View.tfilter;
+  const shown = st.filter((t) => F === "todo" ? t.seen < t.ids.length : F === "weak" ? t.n > 0 && rate(t) < 60 : true);
+
+  let h = `<div class="tbar"><button class="btn sm ghost" data-act="home">← ホーム</button><h1>頻出テーマで学ぶ</h1></div>
+    <header class="masthead" style="margin-top:10px">
+      ${days !== null && days >= 0 ? `<div class="countdown"><span class="small">${esc(m.nextExam.label)}まで</span><span class="big">${days}</span><span class="small">日</span></div>` : ""}
+      <div class="howto small">
+        <div>過去${seq.length}回（${shortLabel(DB.exams[seq[0]].label)}〜${shortLabel(DB.exams[seq[seq.length - 1]].label)}）の小問を${st.length}のテーマに分け、出題回数と前回からの空き具合で「次回出やすさ」を付けています。予想は過去の傾向にもとづく目安です。</div>
+        <div class="tierkey">${TIERS.slice(0, 4).map((x) => `<span class="tmark ${x.id}">${x.mark}</span><span class="k">${x.name}</span><span class="muted">${x.note}</span>`).join("")}</div>
+        <div class="strip-key"><span class="strip"><i class="sc on"></i></span>出題あり <span class="strip"><i class="sc"></i></span>出題なし（左が古い回 → 右が最新回）<span class="strip"><i class="sc next"></i></span>次回</div>
+      </div>
+    </header>
+
+    <section class="section"><div class="pack"><div class="t">直前パック（試験2週間前から）</div>
+      <div class="pack-btns">
+        <button class="rbtn" data-act="pack" data-kind="every" ${pEvery ? "" : "disabled"}><span class="small">◎ほぼ毎回のテーマをまとめて${sEvery ? "（続きから）" : ""}</span><b class="num">${pEvery}<span class="small"> 解答</span></b><span class="small muted">本番でほぼ確実に出るところを固める</span></button>
+        <button class="rbtn" data-act="pack" data-kind="hit" ${pHit ? "" : "disabled"}><span class="small">◎＋△の未着手・間違えた問題だけ${sHit ? "（続きから）" : ""}</span><b class="num">${pHit}<span class="small"> 解答</span></b><span class="small muted">出やすいのにまだ取れていない問題</span></button>
+        ${pRep ? `<button class="rbtn wide" data-act="pack" data-kind="rep"><span class="small">再出題の見込みが高い問題${sRep ? "（続きから）" : ""}</span><b class="num">${pRep}<span class="small"> 解答</span></b><span class="small muted">4〜8回前に1度だけ出た問題（再出題の7割がここから）</span></button>` : ""}
+      </div></div></section>
+
+    <section class="section"><div class="section-head"><h2>テーマ一覧</h2><span class="small muted">次回出やすい順</span></div>
+      <div class="filters">${[["all", "すべて"], ["todo", "未着手あり"], ["weak", "苦手（正答率60%未満）"]].map(([f, l]) => `<button data-act="tfilter" data-f="${f}" aria-pressed="${F === f}">${l}</button>`).join("")}</div>`;
+  if (!shown.length) h += `<div class="panel"><div class="empty">${F === "weak" ? "正答率60%未満のテーマはありません（解いたテーマだけが対象です）。" : "該当するテーマはありません。"}</div></div>`;
+  TIERS.forEach((tr) => {
+    const rows = shown.filter((t) => t.tier === tr.id); if (!rows.length) return;
+    h += `<div class="tier-head"><span class="tmark ${tr.id}">${tr.mark}</span><h3>${tr.name}</h3><span class="small muted">${rows.length}テーマ</span></div><div class="panel">`;
+    rows.forEach((t) => {
+      const inProg = !!S.sessions[`review:theme:${t.id}`];
+      h += `<div class="trow"><span class="tmark ${t.tier}">${tr.mark}</span>
+        <div class="main"><div class="nm">${esc(t.name)}</div><div class="small muted">${evidence(t)}・${esc(DB.topics[t.topic] || "")}</div><div class="small">習熟 <b class="num">${t.ids.filter(isMastered).length}</b>/${t.ids.length}${DB.fc ? `・予想度3 <span class="num">${t.ids.filter((x) => fcOf(x)?.star === 3).length}</span>` : ""}</div>${stripHTML(t, seq)}</div>
+        <div class="side"><span class="rate">${t.n ? `<span class="bar ${rate(t) >= 60 ? "ok" : ""}"><i style="width:${rate(t)}%"></i></span>${rate(t)}%` : "未着手"}</span>
+          ${hasNote(t.id) ? `<button class="btn sm ghost" data-act="tnote" data-theme="${t.id}" aria-expanded="${View.tnote === t.id}">要点</button>` : ""}
+          <button class="btn sm" data-act="rtheme" data-theme="${t.id}">${inProg ? "続き" : "解く"}<span class="small muted"> ${t.ids.length}</span></button></div></div>
+        ${View.tnote === t.id ? `<div class="tnote">${noteHTML(t.id, true)}</div>` : ""}`;
+    });
+    h += `</div>`;
+  });
+  h += `</section>`;
+  $app.innerHTML = h;
 }
 
 /* ---------- runner ---------- */
@@ -591,6 +939,7 @@ function renderRunner() {
   h += `<div class="stack">
     <div class="qhead"><div class="qno">${multiExam ? `<span class="small muted">${esc(I.exam.label)}　</span>` : ""}問${I.q.no} ${subLabel} <span class="lbl">（${esc(I.label)}）</span></div>
       <div class="row"><span class="small muted">${DB.topics[I.topic] || ""}・${I.points}点</span>${I.it.verify && checked ? `<span class="verify">解説要確認</span>` : ""}</div></div>
+    ${!isExam && fcOf(id) ? `<div class="why"><span class="small muted" style="background:none;padding:0">出題予想</span>${fcMark(fcOf(id).star)}${whyChips(fcOf(id))}</div>` : ""}
     <div class="qtext">
       ${renderText(I.p.intro, I, s, "intro")}
       ${renderText(I.p.text, I, s)}
@@ -614,8 +963,8 @@ function renderRunner() {
     h += `<div class="feedback ${ok ? "ok" : "ng"}">
       <div class="verdict">${ok ? "正解" : "不正解"}　<span class="small" style="color:var(--ink);font-weight:400">正答 ${CIRC[I.answer - 1]} ${esc(I.options[I.answer - 1].length > 24 ? "" : I.options[I.answer - 1])}${ok ? "" : `／あなたの解答 ${CIRC[s.answers[id] - 1]}`}</span></div>
       <div class="exp">${esc(I.it.exp)}</div>
-      ${st ? `<div class="small muted">この問題の通算：${st.c} / ${st.n} 正解</div>` : ""}
-    </div>`;
+      ${st ? `<div class="small muted">この問題の通算：${st.c} / ${st.n} 正解　${isMastered(id) ? `<span class="mastered">習熟（2回続けて正解）</span>` : ok ? "あと1回続けて正解で習熟" : ""}</div>` : ""}
+    </div>${noteHTML(I.theme, !ok || s.ids.some((x) => x !== id && s.checked[x] && partKey(DB.items[x]) === partKey(I) && s.answers[x] !== DB.items[x].answer))}`;
   }
   h += `</div>`;
 
@@ -730,7 +1079,7 @@ function finishPractice() {
   s.ids.forEach((id) => { const I = DB.items[id]; if (!I) return; answers[id] = s.answers[id] ?? null; max += I.points; if (s.answers[id] === I.answer) { correct++; score += I.points; } });
   delete S.sessions[s.key];
   save();
-  Object.assign(View, { name: "result", result: { kind: s.kind, title: s.title, examId: s.examId, entry: { at: Date.now(), answers, correct, n: s.ids.length, score, max } }, key: null, filter: "all" });
+  Object.assign(View, { name: "result", result: { kind: s.kind, title: s.title, examId: s.examId, origin: s.origin, entry: { at: Date.now(), answers, correct, n: s.ids.length, score, max } }, key: null, filter: "all" });
   render(); window.scrollTo(0, 0);
 }
 
@@ -750,7 +1099,7 @@ function renderResult() {
     h += `<section class="section"><div class="scorebig"><span class="n">${e.correct}</span><span class="muted">/ ${e.n} 正解</span></div>
       <div class="small muted">配点換算 ${e.score} / ${e.max} 点（${pct(e.score, e.max)}%）</div></section>`;
   }
-  h += `<div class="row" style="margin-top:16px">${wrong.length ? `<button class="btn accent" data-act="retrywrong">間違えた ${wrong.length} 問を解き直す</button>` : ""}<button class="btn" data-act="home">ホームへ</button></div>`;
+  h += `<div class="row" style="margin-top:16px">${wrong.length ? `<button class="btn accent" data-act="retrywrong">間違えた ${wrong.length} 問を解き直す</button>` : ""}<button class="btn" data-act="back">${r.origin === "themes" ? "テーマ一覧へ" : "ホームへ"}</button></div>`;
   h += `<section class="section"><div class="section-head"><h2>解答と解説</h2></div>
     <div class="filters"><button data-act="filter" data-f="all" aria-pressed="${View.filter === "all"}">すべて（${ids.length}）</button><button data-act="filter" data-f="wrong" aria-pressed="${View.filter === "wrong"}">不正解（${wrong.length}）</button></div>
     <div class="rlist">`;
@@ -785,8 +1134,17 @@ $app.addEventListener("click", (ev) => {
     case "rwrong": return startReview("wrong");
     case "rflag": return startReview("flag");
     case "rtopic": return startReview("topic", t.dataset.topic);
+    case "themes": return goThemes();
+    case "tfilter": View.tfilter = t.dataset.f; return render();
+    case "rtheme": return startReview("theme", t.dataset.theme);
+    case "focus": Object.assign(View, { name: "note", theme: t.dataset.theme, key: null }); render(); return window.scrollTo(0, 0);
+    case "focusgo": return startFocus(t.dataset.theme);
+    case "tnote": View.tnote = View.tnote === t.dataset.theme ? null : t.dataset.theme; return render();
+    case "pack": return startReview("pack", t.dataset.kind);
     case "home": return goHome();
-    case "pause": if (s) { s.updatedAt = Date.now(); save(); } return goHome();
+    case "pause": if (s) { s.updatedAt = Date.now(); save(); } return goOrigin(s && s.origin);
+    case "back": return goOrigin(View.result && View.result.origin);
+    case "quick": return startReview("quick", +t.dataset.n);
     case "pick": {
       const n = +t.dataset.n;
       if (s.kind === "exam") { s.answers[s.ids[s.idx]] = n; s.updatedAt = Date.now(); save(); }

@@ -1,0 +1,969 @@
+{
+ "schema": 1,
+ "themes": [
+  {
+   "id": "wdm",
+   "name": "WDM・DWDM伝送",
+   "topic": "tr"
+  },
+  {
+   "id": "roadm",
+   "name": "ROADM・AWG・WSS",
+   "topic": "tr"
+  },
+  {
+   "id": "optamp",
+   "name": "光増幅器（SOA・光ファイバ増幅器）",
+   "topic": "tr"
+  },
+  {
+   "id": "repeater",
+   "name": "再生中継・線形中継",
+   "topic": "tr"
+  },
+  {
+   "id": "fiber",
+   "name": "光ファイバの種類・伝送路",
+   "topic": "tr"
+  },
+  {
+   "id": "optnoise",
+   "name": "光ファイバの非線形効果・光雑音",
+   "topic": "tr"
+  },
+  {
+   "id": "optmod",
+   "name": "光変調・コヒーレント・高速化",
+   "topic": "tr"
+  },
+  {
+   "id": "degrade",
+   "name": "デジタル伝送の品質劣化・符号誤り",
+   "topic": "tr"
+  },
+  {
+   "id": "code",
+   "name": "伝送路符号",
+   "topic": "tr"
+  },
+  {
+   "id": "modul",
+   "name": "デジタル信号の変調方式",
+   "topic": "tr"
+  },
+  {
+   "id": "errctl",
+   "name": "誤り制御・誤り訂正符号",
+   "topic": "tr"
+  },
+  {
+   "id": "sync",
+   "name": "同期・多重化技術",
+   "topic": "tr"
+  },
+  {
+   "id": "pon",
+   "name": "PONシステム",
+   "topic": "tr"
+  },
+  {
+   "id": "catv",
+   "name": "CATVの伝送路・アクセス技術",
+   "topic": "tr"
+  },
+  {
+   "id": "otn",
+   "name": "OTN・ADMリングの切替",
+   "topic": "tr"
+  },
+  {
+   "id": "rof",
+   "name": "RoF（Radio over Fiber）",
+   "topic": "tr"
+  },
+  {
+   "id": "sip",
+   "name": "SIP",
+   "topic": "sw"
+  },
+  {
+   "id": "voip",
+   "name": "VoIP技術・IP電話サービス",
+   "topic": "sw"
+  },
+  {
+   "id": "voipq",
+   "name": "IP電話の音声品質・評価法",
+   "topic": "sw"
+  },
+  {
+   "id": "codec",
+   "name": "音声符号化方式",
+   "topic": "sw"
+  },
+  {
+   "id": "ims",
+   "name": "IMS・CSCF・PSTN相互接続",
+   "topic": "sw"
+  },
+  {
+   "id": "number",
+   "name": "電気通信番号・ENUM",
+   "topic": "sw"
+  },
+  {
+   "id": "traffic",
+   "name": "トラヒックの用語・呼量・輻輳",
+   "topic": "sw"
+  },
+  {
+   "id": "trcalc",
+   "name": "トラヒック計算（回線能率・呼損率・待ち時間）",
+   "topic": "sw"
+  },
+  {
+   "id": "lte",
+   "name": "LTE・EPC・VoLTE",
+   "topic": "sw"
+  },
+  {
+   "id": "core5g",
+   "name": "5Gのネットワーク構成",
+   "topic": "sw"
+  },
+  {
+   "id": "mobctl",
+   "name": "移動通信の無線回線制御",
+   "topic": "sw"
+  },
+  {
+   "id": "netsw",
+   "name": "IP電話のネットワークスイッチ",
+   "topic": "ipn"
+  },
+  {
+   "id": "lpwa",
+   "name": "IoT・LPWA",
+   "topic": "rad"
+  },
+  {
+   "id": "aperture",
+   "name": "開口面アンテナ",
+   "topic": "rad"
+  },
+  {
+   "id": "antenna",
+   "name": "アンテナの特性指標（利得・指向性）",
+   "topic": "rad"
+  },
+  {
+   "id": "feeder",
+   "name": "給電線・アレーアンテナ",
+   "topic": "rad"
+  },
+  {
+   "id": "band",
+   "name": "電波伝搬・周波数帯と用途",
+   "topic": "rad"
+  },
+  {
+   "id": "satq",
+   "name": "衛星通信回線の品質・雑音",
+   "topic": "rad"
+  },
+  {
+   "id": "sat",
+   "name": "衛星通信システム（地球局・低軌道・移動）",
+   "topic": "rad"
+  },
+  {
+   "id": "radmod",
+   "name": "無線の変調方式・多元接続",
+   "topic": "rad"
+  },
+  {
+   "id": "ofdm",
+   "name": "OFDM",
+   "topic": "rad"
+  },
+  {
+   "id": "mimo",
+   "name": "MIMO・アクセス系無線の高速化",
+   "topic": "rad"
+  },
+  {
+   "id": "g5",
+   "name": "5G（無線・ミリ波）",
+   "topic": "rad"
+  },
+  {
+   "id": "cell",
+   "name": "セル構成・ダイバーシチ",
+   "topic": "rad"
+  },
+  {
+   "id": "juden",
+   "name": "受電設備・受配電の監視制御",
+   "topic": "pwr"
+  },
+  {
+   "id": "trans",
+   "name": "変圧器・変流器・継電器",
+   "topic": "pwr"
+  },
+  {
+   "id": "capa",
+   "name": "進相コンデンサと直列リアクトル",
+   "topic": "pwr"
+  },
+  {
+   "id": "acfeed",
+   "name": "交流給電方式・インバータ",
+   "topic": "pwr"
+  },
+  {
+   "id": "ups",
+   "name": "UPS",
+   "topic": "pwr"
+  },
+  {
+   "id": "dcfeed",
+   "name": "直流給電方式・集中/分散給電",
+   "topic": "pwr"
+  },
+  {
+   "id": "rect",
+   "name": "整流装置・整流回路",
+   "topic": "pwr"
+  },
+  {
+   "id": "battery",
+   "name": "二次電池",
+   "topic": "pwr"
+  },
+  {
+   "id": "gen",
+   "name": "自家用発電・移動電源車・予備エネルギー",
+   "topic": "pwr"
+  },
+  {
+   "id": "protect",
+   "name": "雷害対策・保護機器",
+   "topic": "pwr"
+  },
+  {
+   "id": "green",
+   "name": "太陽光発電・コージェネレーション",
+   "topic": "pwr"
+  },
+  {
+   "id": "lb",
+   "name": "サーバの負荷分散",
+   "topic": "srv"
+  },
+  {
+   "id": "nwvirt",
+   "name": "ネットワーク仮想化・SDN・NFV",
+   "topic": "srv"
+  },
+  {
+   "id": "servirt",
+   "name": "サーバ仮想化・UNIX",
+   "topic": "srv"
+  },
+  {
+   "id": "cloud",
+   "name": "クラウドサービス・ストレージ",
+   "topic": "srv"
+  },
+  {
+   "id": "lang",
+   "name": "プログラミング言語",
+   "topic": "srv"
+  },
+  {
+   "id": "cpu",
+   "name": "CPU・キャッシュ・プロセス制御",
+   "topic": "srv"
+  },
+  {
+   "id": "vmem",
+   "name": "仮想記憶",
+   "topic": "srv"
+  },
+  {
+   "id": "sql",
+   "name": "SQL",
+   "topic": "srv"
+  },
+  {
+   "id": "tx",
+   "name": "トランザクション処理",
+   "topic": "srv"
+  },
+  {
+   "id": "dwh",
+   "name": "多次元データウェアハウス",
+   "topic": "srv"
+  },
+  {
+   "id": "raid",
+   "name": "RAID",
+   "topic": "srv"
+  },
+  {
+   "id": "storage",
+   "name": "ストレージ・入出力インタフェース",
+   "topic": "srv"
+  },
+  {
+   "id": "icmp",
+   "name": "ICMP",
+   "topic": "ipn"
+  },
+  {
+   "id": "media",
+   "name": "音声・映像のデータ圧縮",
+   "topic": "ipn"
+  },
+  {
+   "id": "routing",
+   "name": "ルーティングプロトコル・制御アルゴリズム",
+   "topic": "ipn"
+  },
+  {
+   "id": "router",
+   "name": "ルータの機能・ルーティングテーブル・VRRP",
+   "topic": "ipn"
+  },
+  {
+   "id": "qos",
+   "name": "QoS・帯域制御・キューイング・MPLS",
+   "topic": "ipn"
+  },
+  {
+   "id": "ipv6",
+   "name": "IPv6",
+   "topic": "ipn"
+  },
+  {
+   "id": "rtp",
+   "name": "RTP/RTCP",
+   "topic": "ipn"
+  },
+  {
+   "id": "tcp",
+   "name": "TCP・UDP・ポート番号",
+   "topic": "ipn"
+  },
+  {
+   "id": "layer",
+   "name": "TCP/IPの階層モデル",
+   "topic": "ipn"
+  },
+  {
+   "id": "ether",
+   "name": "イーサネット・VLAN・リンクアグリゲーション",
+   "topic": "ipn"
+  },
+  {
+   "id": "nwmgmt",
+   "name": "SNMP・DNS",
+   "topic": "ipn"
+  },
+  {
+   "id": "contract",
+   "name": "請負契約約款・設計図書",
+   "topic": "mgmt"
+  },
+  {
+   "id": "schedule",
+   "name": "工程管理・工程表・アローダイアグラム",
+   "topic": "mgmt"
+  },
+  {
+   "id": "disaster",
+   "name": "災害対策・災害時優先電話",
+   "topic": "mgmt"
+  },
+  {
+   "id": "maint",
+   "name": "設備保全",
+   "topic": "mgmt"
+  },
+  {
+   "id": "safety",
+   "name": "安全活動・ヒューマンエラー",
+   "topic": "mgmt"
+  },
+  {
+   "id": "safelaw",
+   "name": "労働安全衛生法令・マネジメントシステム",
+   "topic": "mgmt"
+  },
+  {
+   "id": "accident",
+   "name": "電気通信事故の報告",
+   "topic": "mgmt"
+  },
+  {
+   "id": "qc",
+   "name": "品質管理の技法・新QC七つ道具",
+   "topic": "mgmt"
+  },
+  {
+   "id": "iso9000",
+   "name": "JIS Q 9000・継続的改善",
+   "topic": "mgmt"
+  },
+  {
+   "id": "bcp",
+   "name": "事業継続（BCM・指標）",
+   "topic": "mgmt"
+  },
+  {
+   "id": "risk",
+   "name": "リスクマネジメント",
+   "topic": "mgmt"
+  },
+  {
+   "id": "z8115",
+   "name": "JIS Z 8115 信頼性用語・信頼性試験",
+   "topic": "rel"
+  },
+  {
+   "id": "relcalc",
+   "name": "装置の信頼性計算（MTBF・アベイラビリティ）",
+   "topic": "rel"
+  },
+  {
+   "id": "syscalc",
+   "name": "システムの信頼度計算（直列・並列・非修理系）",
+   "topic": "rel"
+  },
+  {
+   "id": "failrate",
+   "name": "故障率・MTBF/MTTF",
+   "topic": "rel"
+  },
+  {
+   "id": "reldesign",
+   "name": "信頼性設計・高信頼化技術",
+   "topic": "rel"
+  },
+  {
+   "id": "relassess",
+   "name": "FTA・信頼性の事前評価",
+   "topic": "rel"
+  },
+  {
+   "id": "ras",
+   "name": "コンピュータシステムの信頼性（RAS）",
+   "topic": "rel"
+  },
+  {
+   "id": "perf",
+   "name": "コンピュータシステムの性能指標",
+   "topic": "sys"
+  },
+  {
+   "id": "itam",
+   "name": "ITアセットマネジメント",
+   "topic": "sys"
+  },
+  {
+   "id": "itsm",
+   "name": "ITサービスマネジメント・JIS Q 20000",
+   "topic": "sys"
+  },
+  {
+   "id": "license",
+   "name": "ソフトウェアのライセンス・導入用語",
+   "topic": "sys"
+  },
+  {
+   "id": "devmodel",
+   "name": "ソフトウェア開発モデル",
+   "topic": "sys"
+  },
+  {
+   "id": "swtest",
+   "name": "ソフトウェアテスト",
+   "topic": "sys"
+  },
+  {
+   "id": "swmaint",
+   "name": "ソフトウェア保守（JIS X 0161）",
+   "topic": "sys"
+  },
+  {
+   "id": "kijun",
+   "name": "情報通信ネットワーク安全・信頼性基準",
+   "topic": "sys"
+  },
+  {
+   "id": "backup",
+   "name": "バックアップ管理",
+   "topic": "sys"
+  },
+  {
+   "id": "auth",
+   "name": "本人認証・利用者認証",
+   "topic": "sec"
+  },
+  {
+   "id": "isms",
+   "name": "ISMS管理策・セキュリティポリシー",
+   "topic": "sec"
+  },
+  {
+   "id": "threat",
+   "name": "脅威・サイバー攻撃・マルウェア",
+   "topic": "sec"
+  },
+  {
+   "id": "pwattack",
+   "name": "不正アクセス・パスワード解析",
+   "topic": "sec"
+  },
+  {
+   "id": "access",
+   "name": "アクセス制御",
+   "topic": "sec"
+  },
+  {
+   "id": "vpn",
+   "name": "VPN・セキュリティプロトコル",
+   "topic": "sec"
+  },
+  {
+   "id": "mail",
+   "name": "迷惑メール対策・メールセキュリティ",
+   "topic": "sec"
+  },
+  {
+   "id": "cyberdef",
+   "name": "サイバー対策技術・IDS・ファイアウォール",
+   "topic": "sec"
+  },
+  {
+   "id": "crypto",
+   "name": "暗号方式・鍵管理",
+   "topic": "sec"
+  },
+  {
+   "id": "pki",
+   "name": "PKI・デジタル署名",
+   "topic": "sec"
+  },
+  {
+   "id": "websec",
+   "name": "Webサイトのセキュリティ・脆弱性",
+   "topic": "sec"
+  },
+  {
+   "id": "recon",
+   "name": "攻撃前の情報収集・ポートスキャン",
+   "topic": "sec"
+  },
+  {
+   "id": "wlansec",
+   "name": "無線LANのセキュリティ",
+   "topic": "sec"
+  },
+  {
+   "id": "physec",
+   "name": "入退室・ネットワーク利用時のリスク",
+   "topic": "sec"
+  },
+  {
+   "id": "logmgmt",
+   "name": "ログ管理・個人情報保護",
+   "topic": "sec"
+  }
+ ],
+ "parts": {
+  "r08-1:1-1": "wdm",
+  "r08-1:1-2": "optamp",
+  "r08-1:1-3": "degrade",
+  "r08-1:1-4": "rof",
+  "r08-1:2-1": "voip",
+  "r08-1:2-2": "core5g",
+  "r08-1:2-3": "netsw",
+  "r08-1:2-4": "traffic",
+  "r08-1:3-1": "lpwa",
+  "r08-1:3-2": "aperture",
+  "r08-1:3-3": "band",
+  "r08-1:3-4": "satq",
+  "r08-1:4-1": "juden",
+  "r08-1:4-2": "dcfeed",
+  "r08-1:4-3": "acfeed",
+  "r08-1:4-4": "protect",
+  "r08-1:5-1": "lb",
+  "r08-1:5-2": "nwvirt",
+  "r08-1:5-3": "cloud",
+  "r08-1:5-4": "lang",
+  "r08-1:6-1": "icmp",
+  "r08-1:6-2": "media",
+  "r08-1:6-3": "routing",
+  "r08-1:6-4": "qos",
+  "r08-1:7-1": "contract",
+  "r08-1:7-2": "schedule",
+  "r08-1:7-3": "disaster",
+  "r08-1:7-4": "z8115",
+  "r08-1:7-5": "maint",
+  "r08-1:7-6": "relcalc",
+  "r08-1:8-1": "ras",
+  "r08-1:8-2": "perf",
+  "r08-1:8-3": "itam",
+  "r08-1:9-1": "auth",
+  "r08-1:9-2": "isms",
+  "r08-1:9-3": "threat",
+  "r08-1:9-4": "access",
+  "r08-1:9-5": "vpn",
+  "r07-2:1-1": "repeater",
+  "r07-2:1-2": "optmod",
+  "r07-2:1-3": "code",
+  "r07-2:1-4": "roadm",
+  "r07-2:2-1": "lte",
+  "r07-2:2-2": "sip",
+  "r07-2:2-3": "codec",
+  "r07-2:2-4": "traffic",
+  "r07-2:3-1": "antenna",
+  "r07-2:3-2": "radmod",
+  "r07-2:3-3": "sat",
+  "r07-2:3-4": "mobctl",
+  "r07-2:4-1": "juden",
+  "r07-2:4-2": "battery",
+  "r07-2:4-3": "green",
+  "r07-2:4-4": "gen",
+  "r07-2:5-1": "reldesign",
+  "r07-2:5-2": "cpu",
+  "r07-2:5-3": "sql",
+  "r07-2:5-4": "cloud",
+  "r07-2:6-1": "routing",
+  "r07-2:6-2": "ipv6",
+  "r07-2:6-3": "rtp",
+  "r07-2:6-4": "tcp",
+  "r07-2:7-1": "schedule",
+  "r07-2:7-2": "contract",
+  "r07-2:7-3": "safety",
+  "r07-2:7-4": "reldesign",
+  "r07-2:7-5": "accident",
+  "r07-2:7-6": "relcalc",
+  "r07-2:8-1": "itsm",
+  "r07-2:8-2": "license",
+  "r07-2:8-3": "license",
+  "r07-2:9-1": "mail",
+  "r07-2:9-2": "isms",
+  "r07-2:9-3": "cyberdef",
+  "r07-2:9-4": "threat",
+  "r07-2:9-5": "pki",
+  "r07-1:1-1": "wdm",
+  "r07-1:1-2": "fiber",
+  "r07-1:1-3": "optnoise",
+  "r07-1:1-4": "pon",
+  "r07-1:2-1": "ims",
+  "r07-1:2-2": "traffic",
+  "r07-1:2-3": "number",
+  "r07-1:2-4": "voipq",
+  "r07-1:3-1": "feeder",
+  "r07-1:3-2": "ofdm",
+  "r07-1:3-3": "mimo",
+  "r07-1:3-4": "core5g",
+  "r07-1:4-1": "acfeed",
+  "r07-1:4-2": "gen",
+  "r07-1:4-3": "dcfeed",
+  "r07-1:4-4": "juden",
+  "r07-1:5-1": "cpu",
+  "r07-1:5-2": "tx",
+  "r07-1:5-3": "bcp",
+  "r07-1:5-4": "nwvirt",
+  "r07-1:6-1": "ipv6",
+  "r07-1:6-2": "qos",
+  "r07-1:6-3": "qos",
+  "r07-1:6-4": "layer",
+  "r07-1:7-1": "safety",
+  "r07-1:7-2": "iso9000",
+  "r07-1:7-3": "schedule",
+  "r07-1:7-4": "maint",
+  "r07-1:7-5": "bcp",
+  "r07-1:7-6": "syscalc",
+  "r07-1:8-1": "kijun",
+  "r07-1:8-2": "devmodel",
+  "r07-1:8-3": "swmaint",
+  "r07-1:9-1": "vpn",
+  "r07-1:9-2": "isms",
+  "r07-1:9-3": "threat",
+  "r07-1:9-4": "vpn",
+  "r07-1:9-5": "auth",
+  "r06-2:1-1": "catv",
+  "r06-2:1-2": "sync",
+  "r06-2:1-3": "errctl",
+  "r06-2:1-4": "optamp",
+  "r06-2:2-1": "sip",
+  "r06-2:2-2": "ims",
+  "r06-2:2-3": "voip",
+  "r06-2:2-4": "traffic",
+  "r06-2:3-1": "g5",
+  "r06-2:3-2": "g5",
+  "r06-2:3-3": "radmod",
+  "r06-2:3-4": "satq",
+  "r06-2:4-1": "juden",
+  "r06-2:4-2": "acfeed",
+  "r06-2:4-3": "protect",
+  "r06-2:4-4": "gen",
+  "r06-2:5-1": "lang",
+  "r06-2:5-2": "vmem",
+  "r06-2:5-3": "dwh",
+  "r06-2:5-4": "nwvirt",
+  "r06-2:6-1": "router",
+  "r06-2:6-2": "ether",
+  "r06-2:6-3": "nwmgmt",
+  "r06-2:6-4": "tcp",
+  "r06-2:7-1": "schedule",
+  "r06-2:7-2": "safelaw",
+  "r06-2:7-3": "kijun",
+  "r06-2:7-4": "relassess",
+  "r06-2:7-5": "failrate",
+  "r06-2:7-6": "syscalc",
+  "r06-2:8-1": "ras",
+  "r06-2:8-2": "swtest",
+  "r06-2:8-3": "itsm",
+  "r06-2:9-1": "websec",
+  "r06-2:9-2": "isms",
+  "r06-2:9-3": "pwattack",
+  "r06-2:9-4": "crypto",
+  "r06-2:9-5": "auth",
+  "r06-1:1-1": "optmod",
+  "r06-1:1-2": "fiber",
+  "r06-1:1-3": "degrade",
+  "r06-1:1-4": "otn",
+  "r06-1:2-1": "voipq",
+  "r06-1:2-2": "ims",
+  "r06-1:2-3": "sip",
+  "r06-1:2-4": "traffic",
+  "r06-1:3-1": "cell",
+  "r06-1:3-2": "mobctl",
+  "r06-1:3-3": "sat",
+  "r06-1:3-4": "aperture",
+  "r06-1:4-1": "ups",
+  "r06-1:4-2": "trans",
+  "r06-1:4-3": "trans",
+  "r06-1:4-4": "green",
+  "r06-1:5-1": "storage",
+  "r06-1:5-2": "servirt",
+  "r06-1:5-3": "cpu",
+  "r06-1:5-4": "servirt",
+  "r06-1:6-1": "nwmgmt",
+  "r06-1:6-2": "ether",
+  "r06-1:6-3": "routing",
+  "r06-1:6-4": "ipv6",
+  "r06-1:7-1": "contract",
+  "r06-1:7-2": "qc",
+  "r06-1:7-3": "maint",
+  "r06-1:7-4": "disaster",
+  "r06-1:7-5": "z8115",
+  "r06-1:7-6": "relcalc",
+  "r06-1:8-1": "backup",
+  "r06-1:8-2": "license",
+  "r06-1:8-3": "itsm",
+  "r06-1:9-1": "wlansec",
+  "r06-1:9-2": "recon",
+  "r06-1:9-3": "pki",
+  "r06-1:9-4": "access",
+  "r06-1:9-5": "cyberdef",
+  "r05-2:1-1": "repeater",
+  "r05-2:1-2": "sync",
+  "r05-2:1-3": "optnoise",
+  "r05-2:1-4": "pon",
+  "r05-2:2-1": "lte",
+  "r05-2:2-2": "sip",
+  "r05-2:2-3": "netsw",
+  "r05-2:2-4": "trcalc",
+  "r05-2:3-1": "band",
+  "r05-2:3-2": "radmod",
+  "r05-2:3-3": "sat",
+  "r05-2:3-4": "core5g",
+  "r05-2:4-1": "dcfeed",
+  "r05-2:4-2": "capa",
+  "r05-2:4-3": "acfeed",
+  "r05-2:4-4": "battery",
+  "r05-2:5-1": "vmem",
+  "r05-2:5-2": "sql",
+  "r05-2:5-3": "lb",
+  "r05-2:5-4": "nwvirt",
+  "r05-2:6-1": "icmp",
+  "r05-2:6-2": "ether",
+  "r05-2:6-3": "routing",
+  "r05-2:6-4": "tcp",
+  "r05-2:7-1": "iso9000",
+  "r05-2:7-2": "voipq",
+  "r05-2:7-3": "safelaw",
+  "r05-2:7-4": "disaster",
+  "r05-2:7-5": "z8115",
+  "r05-2:7-6": "syscalc",
+  "r05-2:8-1": "kijun",
+  "r05-2:8-2": "devmodel",
+  "r05-2:8-3": "itam",
+  "r05-2:9-1": "recon",
+  "r05-2:9-2": "physec",
+  "r05-2:9-3": "pwattack",
+  "r05-2:9-4": "wlansec",
+  "r05-2:9-5": "mail",
+  "r05-1:1-1": "errctl",
+  "r05-1:1-2": "roadm",
+  "r05-1:1-3": "modul",
+  "r05-1:1-4": "otn",
+  "r05-1:2-1": "voipq",
+  "r05-1:2-2": "codec",
+  "r05-1:2-3": "lte",
+  "r05-1:2-4": "traffic",
+  "r05-1:3-1": "lpwa",
+  "r05-1:3-2": "mimo",
+  "r05-1:3-3": "cell",
+  "r05-1:3-4": "satq",
+  "r05-1:4-1": "juden",
+  "r05-1:4-2": "ups",
+  "r05-1:4-3": "rect",
+  "r05-1:4-4": "gen",
+  "r05-1:5-1": "tx",
+  "r05-1:5-2": "storage",
+  "r05-1:5-3": "lang",
+  "r05-1:5-4": "cloud",
+  "r05-1:6-1": "ether",
+  "r05-1:6-2": "media",
+  "r05-1:6-3": "qos",
+  "r05-1:6-4": "layer",
+  "r05-1:7-1": "safelaw",
+  "r05-1:7-2": "contract",
+  "r05-1:7-3": "contract",
+  "r05-1:7-4": "accident",
+  "r05-1:7-5": "failrate",
+  "r05-1:7-6": "syscalc",
+  "r05-1:8-1": "itsm",
+  "r05-1:8-2": "swtest",
+  "r05-1:8-3": "perf",
+  "r05-1:9-1": "pki",
+  "r05-1:9-2": "websec",
+  "r05-1:9-3": "physec",
+  "r05-1:9-4": "threat",
+  "r05-1:9-5": "auth",
+  "r04-2:1-1": "modul",
+  "r04-2:1-2": "fiber",
+  "r04-2:1-3": "code",
+  "r04-2:1-4": "catv",
+  "r04-2:2-1": "number",
+  "r04-2:2-2": "ims",
+  "r04-2:2-3": "sip",
+  "r04-2:2-4": "trcalc",
+  "r04-2:3-1": "feeder",
+  "r04-2:3-2": "mimo",
+  "r04-2:3-3": "mobctl",
+  "r04-2:3-4": "lte",
+  "r04-2:4-1": "rect",
+  "r04-2:4-2": "dcfeed",
+  "r04-2:4-3": "juden",
+  "r04-2:4-4": "battery",
+  "r04-2:5-1": "cpu",
+  "r04-2:5-2": "raid",
+  "r04-2:5-3": "dwh",
+  "r04-2:5-4": "nwvirt",
+  "r04-2:6-1": "routing",
+  "r04-2:6-2": "router",
+  "r04-2:6-3": "layer",
+  "r04-2:6-4": "ipv6",
+  "r04-2:7-1": "risk",
+  "r04-2:7-2": "safelaw",
+  "r04-2:7-3": "iso9000",
+  "r04-2:7-4": "schedule",
+  "r04-2:7-5": "z8115",
+  "r04-2:7-6": "relcalc",
+  "r04-2:7-7": "relcalc",
+  "r04-2:8-1": "devmodel",
+  "r04-2:8-2": "swmaint",
+  "r04-2:8-3": "license",
+  "r04-2:9-1": "logmgmt",
+  "r04-2:9-2": "logmgmt",
+  "r04-2:9-3": "cyberdef",
+  "r04-2:9-4": "crypto",
+  "r04-2:9-5": "vpn",
+  "r04-1:1-1": "wdm",
+  "r04-1:1-2": "code",
+  "r04-1:1-3": "optmod",
+  "r04-1:1-4": "fiber",
+  "r04-1:2-1": "voip",
+  "r04-1:2-2": "sip",
+  "r04-1:2-3": "lte",
+  "r04-1:2-4": "trcalc",
+  "r04-1:3-1": "g5",
+  "r04-1:3-2": "ofdm",
+  "r04-1:3-3": "band",
+  "r04-1:3-4": "lte",
+  "r04-1:4-1": "ups",
+  "r04-1:4-2": "capa",
+  "r04-1:4-3": "green",
+  "r04-1:4-4": "trans",
+  "r04-1:5-1": "lb",
+  "r04-1:5-2": "tx",
+  "r04-1:5-3": "nwvirt",
+  "r04-1:5-4": "storage",
+  "r04-1:6-1": "tcp",
+  "r04-1:6-2": "ether",
+  "r04-1:6-3": "router",
+  "r04-1:6-4": "rtp",
+  "r04-1:7-1": "schedule",
+  "r04-1:7-2": "safety",
+  "r04-1:7-3": "relassess",
+  "r04-1:7-4": "bcp",
+  "r04-1:7-5": "itsm",
+  "r04-1:7-6": "syscalc",
+  "r04-1:7-7": "relcalc",
+  "r04-1:8-1": "kijun",
+  "r04-1:8-2": "itsm",
+  "r04-1:8-3": "reldesign",
+  "r04-1:9-1": "isms",
+  "r04-1:9-2": "access",
+  "r04-1:9-3": "threat",
+  "r04-1:9-4": "crypto",
+  "r04-1:9-5": "auth",
+  "r03-2:1-1": "catv",
+  "r03-2:1-2": "wdm",
+  "r03-2:1-3": "roadm",
+  "r03-2:1-4": "degrade",
+  "r03-2:2-1": "sip",
+  "r03-2:2-2": "voip",
+  "r03-2:2-3": "ims",
+  "r03-2:2-4": "trcalc",
+  "r03-2:3-1": "antenna",
+  "r03-2:3-2": "radmod",
+  "r03-2:3-3": "cell",
+  "r03-2:3-4": "satq",
+  "r03-2:4-1": "acfeed",
+  "r03-2:4-2": "acfeed",
+  "r03-2:4-3": "protect",
+  "r03-2:4-4": "gen",
+  "r03-2:5-1": "lang",
+  "r03-2:5-2": "raid",
+  "r03-2:5-3": "cloud",
+  "r03-2:5-4": "nwvirt",
+  "r03-2:6-1": "ipv6",
+  "r03-2:6-2": "ipv6",
+  "r03-2:6-3": "layer",
+  "r03-2:6-4": "qos",
+  "r03-2:7-1": "safelaw",
+  "r03-2:7-2": "disaster",
+  "r03-2:7-3": "maint",
+  "r03-2:7-4": "qc",
+  "r03-2:7-5": "failrate",
+  "r03-2:7-6": "relcalc",
+  "r03-2:8-1": "backup",
+  "r03-2:8-2": "devmodel",
+  "r03-2:8-3": "perf",
+  "r03-2:9-1": "vpn",
+  "r03-2:9-2": "isms",
+  "r03-2:9-3": "threat",
+  "r03-2:9-4": "cyberdef",
+  "r03-2:9-5": "crypto"
+ }
+}
