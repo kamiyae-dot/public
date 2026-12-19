@@ -3,8 +3,8 @@
 使い方: python3 denso/tools/forecast.py   （リポジトリのどこから実行してもよい）
 問題データ（data/*.json）や themes.json を変えたら実行し直す。
 
-スコア = テーマの出題割合 + 区分（◎/△）加点 + 次回と同じ回区分（第1回/第2回）への偏り
-       + 問題番号の定番 + 同じテーマの別の回でくり返し出た語句・文
+スコア = テーマの前回出題からの間隔ごとの次回出題率 + 2 × 同じ問題の再出題見込み
+  （線路設備で使う出題割合・回区分・定番位置は、伝送交換では R6-1〜R8-1 の答え合わせで当たらなかったので使わない）
 予想度 3/2/1 = 解答数で重み付けしたスコア順位の 上位25% / 次の35% / 残り。
 """
 import json, re, difflib, collections, pathlib
@@ -141,16 +141,26 @@ def rep_prob(k):
 
 EXTRA_KEYS = {u["key"] for e in EXTRA["exams"] for u in e["parts"]} if EXTRA["exams"] else set()
 
+# 伝送交換はテーマの出題回数では次回を当てられない（R6-1〜R8-1 で、よく出るテーマもそうでないテーマも次回の出題は約3割）。
+# 当たるのは「前回の出題から何回空いたか」で、直前に出たテーマは出にくく、間が空くほど出やすい。
+# そこで、収録10回だけで テーマの間隔（1/2/3/4回以上）ごとの次回出題率を数え、それをテーマの点にする。
+def theme_gap_rate(idx_by_theme, T):
+    opp = collections.Counter(); hit = collections.Counter()
+    for idx in idx_by_theme.values():
+        for u in range(1, T):
+            prev = [i for i in idx if i < u]
+            if prev: b = min(u - prev[-1], 4); opp[b] += 1; hit[b] += u in idx
+    base = sum(hit.values()) / max(1, sum(opp.values()))
+    return {b: (hit[b] + base * 10) / (opp[b] + 10) for b in range(1, 5)}
+TIDX = {t: sorted({seq.index(parts[k]["ex"]) for k in ks}) for t, ks in by_th.items()}
+GAP_RATE = theme_gap_rate(TIDX, N)
+
 out = {}
 for k, v in parts.items():
-    t = info[v["th"]]; why = []; s = t["count"] / N
-    if t["tier"] == "every": s += 0.15; why.append("◎ほぼ毎回")
-    elif t["tier"] == "due": s += 0.10; why.append("△ご無沙汰")
-    s += 0.6 * ((t["a"] + 1) / (t["a"] + t["b"] + 2) - 0.5)
-    if t["a"] - t["b"] >= 2: why.append(f"第{next_round}回に多い")
-    elif t["b"] - t["a"] >= 2: why.append(f"第{next_round}回は少なめ")
-    if t["slot"]: s += 0.15; why.append(f"問{t['slot'][0]}({t['slot'][1]})の定番")
-    if repeated(k): s += 0.10; why.append("くり返し出る語句・文")
+    t = info[v["th"]]; why = []
+    gap = N - TIDX[v["th"]][-1]; s = GAP_RATE[min(gap, 4)]
+    if gap == 1: why.append("前回出たテーマ・次回は少なめ")
+    elif gap >= 3: why.append(f"{gap}回出ていないテーマ")
     pk, info_r = rep_prob(k)
     s += 2.0 * pk
     if info_r and info_r[1] >= 2 and pk >= REP_MIN:
@@ -173,6 +183,7 @@ for v in out.values(): del v["n"]
                 "from": short(ALL[0]), "lastRepeats": {short(e): sum(1 for r in FIDX if P[e] in FIDX[r] and FIDX[r][0] < P[e]) for e in seq[-5:]}}},
     ensure_ascii=False, indent=0), encoding="utf-8")
 print(f"wrote data/forecast.json ({len(out)} parts, next round 第{next_round}回)")
+print("theme gap rate:", {b: round(r, 3) for b, r in GAP_RATE.items()})
 print(f"repeat: expected {expected:.1f} next; backtest {bt}")
 # 収録外の候補：次回確率が高く、解ける版が収録10回に無いグループ
 cand = sorted([(FP[r][0], r) for r in FP if not any(exk(x) in seq for x in FAM[r])], reverse=True)
