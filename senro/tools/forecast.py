@@ -64,6 +64,76 @@ def repeated(k):
             if any(difflib.SequenceMatcher(None, l, l2).ratio() > 0.75 for l2 in v2["lines"]): return True
     return False
 
+# ---------- 再出題の予想（古い回まで含めた hazard モデル） ----------
+HI = load("data/history.json") if (ROOT / "data/history.json").exists() else {"exams": [], "families": []}
+EXTRA = load("data/extra.json") if (ROOT / "data/extra.json").exists() else {"exams": []}
+ALL = [e["id"] for e in HI["exams"]] + seq                      # 古い回 → 収録10回（22回）
+P = {e: i for i, e in enumerate(ALL)}; NA = len(ALL)
+exk = lambda k: k.split(":")[0]
+units = [f"{e['id']}:{u}" for e in HI["exams"] for u in e["units"]] + list(parts)
+par = {k: k for k in units}
+def F(k):
+    while par[k] != k: par[k] = par[par[k]]; k = par[k]
+    return k
+for g in HI["families"]:
+    for k in g[1:]: par[F(k)] = F(g[0])
+FAM = collections.defaultdict(list)
+for k in units: FAM[F(k)].append(k)
+FAM = {r: sorted(ks, key=lambda k: P[exk(k)]) for r, ks in FAM.items()}
+FIDX = {r: sorted({P[exk(k)] for k in ks}) for r, ks in FAM.items()}
+FOF = {k: r for r, ks in FAM.items() for k in ks}
+H_START = P.get("h30-1", 0)   # それより前は「初出」に見える問題が多い（さらに古い回が手元に無い）ので数えない
+bucket = lambda L, n: (min(L, 10), min(n, 3))
+
+def hazard(T):
+    """T より前の回だけで、(前回からの回数, それまでの出題回数) ごとの再出題率を数える"""
+    opp = collections.Counter(); hit = collections.Counter()
+    for r, idx in FIDX.items():
+        for t in range(H_START, T):
+            prev = [i for i in idx if i < t]
+            if not prev: continue
+            b = bucket(t - prev[-1], len(prev)); opp[b] += 1; hit[b] += t in idx
+    def h(L, n, prior=10.0):
+        pr = 0.04 if 4 <= L <= 8 else 0.005
+        b = bucket(L, n); return (hit[b] + pr * prior) / (opp[b] + prior)
+    return h, opp, hit
+
+def fam_probs(T):
+    h, _, _ = hazard(T)
+    out = {}
+    for r, idx in FIDX.items():
+        prev = [i for i in idx if i < T]
+        if prev: out[r] = (h(T - prev[-1], len(prev)), T - prev[-1], len(prev))
+    return out
+
+# 検証：R6-1〜R8-1 の各回を、それより前の回だけで予想して答え合わせ
+bt = {"rounds": 0, "rep": 0, "top100": 0, "top150": 0, "cands": 0, "from": None, "to": None}
+for e in [x for x in seq if P[x] >= P.get("r06-1", NA)]:
+    T = P[e]; fp = fam_probs(T)
+    rank = sorted(fp, key=lambda r: -fp[r][0])
+    actual = {r for r in fp if T in FIDX[r]}
+    bt["rounds"] += 1; bt["rep"] += len(actual)
+    bt["top100"] += len(actual & set(rank[:100])); bt["top150"] += len(actual & set(rank[:150])); bt["cands"] += len(rank)
+    bt["from"] = bt["from"] or e; bt["to"] = e
+h_next, opp, hit = hazard(NA)
+FP = fam_probs(NA)
+expected = sum(p for p, _, _ in FP.values())
+lag_rate = {L: [sum(hit[(L, n)] for n in (1, 2, 3)), sum(opp[(L, n)] for n in (1, 2, 3))] for L in range(1, 11)}
+label_of = {e["id"]: e["label"] for e in HI["exams"] + man["exams"]}
+short = lambda e: re.sub(r"令和(\d+)年度 第(\d)回", r"R\1-\2", re.sub(r"平成(\d+)年度 第(\d)回", r"H\1-\2", label_of.get(e, e))).replace("令和元年度 第2回", "R1-2")
+
+def rep_prob(k):
+    """小問 k が属する同じ問題グループの次回出題確率と根拠。最新の収録版でない古い版は半分に割り引く"""
+    r = FOF.get(k)
+    if r not in FP: return 0.0, None
+    p, lag, n = FP[r]
+    solv = [x for x in FAM[r] if exk(x) in seq or x in EXTRA_KEYS]
+    p_k = p if (solv and solv[-1] == k) else p * 0.5
+    last = exk(FAM[r][-1])
+    return p_k, (lag, n, last)
+
+EXTRA_KEYS = {u["key"] for e in EXTRA["exams"] for u in e["parts"]} if EXTRA["exams"] else set()
+
 out = {}
 for k, v in parts.items():
     t = info[v["th"]]; why = []; s = t["count"] / N
@@ -74,6 +144,13 @@ for k, v in parts.items():
     elif t["b"] - t["a"] >= 2: why.append(f"第{next_round}回は少なめ")
     if t["slot"]: s += 0.15; why.append(f"問{t['slot'][0]}({t['slot'][1]})の定番")
     if repeated(k): s += 0.10; why.append("くり返し出る語句・文")
+    pk, info_r = rep_prob(k)
+    s += 2.0 * pk
+    if info_r and info_r[1] >= 2 and pk >= 0.05:
+        lag, n, last = info_r
+        why.insert(0, f"{lag}回前（{short(last)}）に出題・過去{n}回" + ("・再出題が多い間隔" if 4 <= lag <= 8 else ""))
+    elif info_r and pk >= 0.05:
+        why.insert(0, f"{info_r[0]}回前に出題" + ("・再出題が多い間隔" if 4 <= info_r[0] <= 8 else ""))
     if not why: why.append(f"出題 {t['count']}/{N}回")
     out[k] = dict(s=round(s, 3), why=why, n=v["n"])
 
@@ -83,6 +160,14 @@ for k in sorted(out, key=lambda k: -out[k]["s"]):
     out[k]["star"] = 3 if frac < 0.25 else 2 if frac < 0.60 else 1
 for v in out.values(): del v["n"]
 (ROOT / "data/forecast.json").write_text(json.dumps(
-    {"schema": 1, "nextRound": int(next_round), "parts": {k: out[k] for k in parts}},
+    {"schema": 1, "nextRound": int(next_round), "parts": {k: out[k] for k in out},
+     "repeat": {"expected": round(expected, 1), "backtest": bt, "lagRate": lag_rate, "exams": NA,
+                "from": short(ALL[0]), "lastRepeats": {short(e): sum(1 for r in FIDX if P[e] in FIDX[r] and FIDX[r][0] < P[e]) for e in seq[-5:]}}},
     ensure_ascii=False, indent=0), encoding="utf-8")
 print(f"wrote data/forecast.json ({len(out)} parts, next round 第{next_round}回)")
+print(f"repeat: expected {expected:.1f} next; backtest {bt}")
+print("lag rate:", {L: f"{a}/{b}" for L, (a, b) in lag_rate.items()})
+# 収録外の候補：次回確率が高く、解ける版が収録10回に無いグループ
+cand = sorted([(FP[r][0], r) for r in FP if not any(exk(x) in seq for x in FAM[r])], reverse=True)
+print("extra candidates (p, members):")
+for p, r in cand[:25]: print(f"  {p:.3f}", FAM[r], "(収録済)" if any(x in EXTRA_KEYS for x in FAM[r]) else "")
