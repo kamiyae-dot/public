@@ -22,7 +22,7 @@ def main():
     errs = []
     if set(D["order"]) != set(D["themes"]) or len(D["order"]) != len(set(D["order"])):
         errs.append("order がカードのあるテーマと一致しない")
-    mat = {k: N("\n".join(s for _, s in notes_src.material(p))) for k, p in parts.items()}
+    mat = {k: N("\n".join(s for _, s in notes_src.material(p))).replace("[", "").replace("]", "") for k, p in parts.items()}
 
     def line(tid, where, text, src, note=False):
         if not text or len(text) > 60: errs.append(f"{tid} {where}: 60字以内でない（{len(text)}字）")
