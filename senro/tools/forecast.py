@@ -153,6 +153,7 @@ for k, v in parts.items():
         why.insert(0, f"{info_r[0]}回前に出題" + ("・再出題が多い間隔" if 4 <= info_r[0] <= 8 else ""))
     if not why: why.append(f"出題 {t['count']}/{N}回")
     out[k] = dict(s=round(s, 3), why=why, n=v["n"])
+    if info_r and pk >= 0.05: out[k]["rp"] = round(pk, 3)  # 再出題の見込み（直前パック用）
 
 total = sum(v["n"] for v in out.values()); acc = 0
 for k in sorted(out, key=lambda k: -out[k]["s"]):
