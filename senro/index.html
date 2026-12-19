@@ -260,18 +260,37 @@ details.fold[open] > summary::before { transform: rotate(90deg); }
 .pack-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .pack-btns .rbtn b { font-size: 18px; }
 .pack-btns .rbtn.wide { grid-column: 1 / -1; }
-details.note { border: 1px solid var(--line); border-radius: var(--r); background: var(--card, var(--bg)); padding: 8px 12px; }
-details.note summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
-details.note ul { margin: 6px 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; line-height: 1.6; overflow-wrap: anywhere; }
-details.note .traps .th { font-weight: 700; font-size: 13px; margin-top: 4px; }
-details.note .traps li { display: flex; flex-direction: column; }
-details.note .traps .w { color: var(--ng); }
-details.note .ntag { font-size: 11px; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-left: 6px; color: var(--muted); white-space: nowrap; }
+details.note { border: 1px solid var(--line); border-left: 4px solid var(--omr); border-radius: var(--r); background: var(--card); padding: 4px 14px 10px; margin-top: 12px; }
+details.note summary { cursor: pointer; font-weight: 700; padding: 8px 22px 6px 0; line-height: 1.5; list-style: none; position: relative; }
+details.note summary::-webkit-details-marker { display: none; }
+details.note summary::after { content: "開く"; position: absolute; right: 0; top: 9px; font-size: 11px; font-weight: 400; color: var(--muted); width: 22px; text-align: right; }
+details.note[open] summary::after { content: "閉じる"; width: 34px; }
+details.note summary { padding-right: 40px; }
+details.note .nchip { display: inline-block; font-size: 12px; background: var(--omr); color: var(--on-omr); border-radius: 4px; padding: 1px 6px; margin-right: 8px; vertical-align: 1px; }
+details.note ul.pts { margin: 4px 0 10px; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; line-height: 1.65; overflow-wrap: anywhere; }
+details.note ul.pts li::marker { color: var(--omr); }
+details.note sup { font-size: .72em; line-height: 0; }
+details.note .traps { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+details.note .traps .th { font-weight: 700; font-size: 13px; }
+details.note .trap { border-radius: 8px; overflow: hidden; border: 1px solid var(--line); line-height: 1.6; overflow-wrap: anywhere; }
+details.note .trap > div { display: flex; gap: 8px; padding: 6px 10px; align-items: baseline; }
+details.note .trap .w { background: var(--ng-soft); }
+details.note .trap .r { background: var(--ok-soft); font-weight: 700; }
+details.note .trap .lb { flex: none; font-size: 12px; font-weight: 700; border-radius: 4px; padding: 0 5px; color: var(--card); }
+details.note .trap .w .lb { background: var(--ng); }
+details.note .trap .r .lb { background: var(--ok); }
+details.note .ntag { font-size: 11px; font-weight: 400; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-left: 6px; color: var(--muted); white-space: nowrap; }
+details.note .nfoot { border-top: 1px dashed var(--line); padding-top: 8px; line-height: 1.6; }
 .tnote { padding: 0 0 10px; }
 .today .focus { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; }
 .today .focus .fh { font-weight: 700; }
-.today .frow { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; min-width: 0; }
-.today .frow .fn { min-width: 0; overflow-wrap: anywhere; }
+.today .frow { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; min-width: 0; padding: 6px 0; }
+.today .frow + .frow { border-top: 1px dashed var(--line); }
+.today .frow .fno { width: 22px; height: 22px; border-radius: 50%; background: var(--omr-soft); color: var(--omr); font-weight: 700; font-size: 12px; display: grid; place-items: center; }
+.today .frow .fb { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.today .frow .fn { font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+.today .frow .fm { display: flex; align-items: center; gap: 8px; }
+.today .frow .fm .bar { flex: 1; max-width: 120px; }
 .today .rep { line-height: 1.6; }
 @media (max-width: 520px) { .pack-btns { grid-template-columns: minmax(0, 1fr); } }
 .tier-head { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; padding: 8px 0 4px; border-bottom: 1px solid var(--ink); }
@@ -743,19 +762,22 @@ function chartSVG() {
 const hasNote = (t) => !!(t && DB.notes && DB.notes.themes[t]);
 const themeName = (t) => (DB.themes.find((x) => x.id === t) || {}).name || t;
 function pastRefs(t) {
-  const seen = new Set(), out = [];
-  DB.order.forEach((id) => { const I = DB.items[id]; if (I.theme !== t) return; const k = partKey(I); if (seen.has(k)) return; seen.add(k);
-    out.push(`${shortLabel(DB.exams[I.examId].label)} 問${I.q.no}(${I.p.no})`); });
-  return out;
+  const ex = new Set(); let n = 0;
+  DB.order.forEach((id) => { const I = DB.items[id]; if (I.theme === t) ex.add(I.examId); });
+  const seq = DB.manifest.exams.map((e) => e.id).filter((e) => DB.exams[e]);
+  seq.forEach((e) => ex.has(e) && n++);
+  return { n, total: seq.length, labels: seq.filter((e) => ex.has(e)).map((e) => shortLabel(DB.exams[e].label)) };
 }
+// 「^(…)」「^n」「^−9」を上付きに、行頭の「用語：」「用語＝」を太字に（esc 済みの文に使う）
+const fmtNote = (x) => esc(x).replace(/\^\(([^)]*)\)/g, "<sup>$1</sup>").replace(/\^(−?[0-9a-zA-Zλμθ]+)/g, "<sup>$1</sup>");
+const headNote = (x) => { const m = x.match(/^([^：＝。、]{1,14})([：＝])/); return m ? `<b>${fmtNote(m[1])}</b>${m[2]}${fmtNote(x.slice(m[0].length))}` : fmtNote(x); };
 function noteHTML(t, open) {
   if (!hasNote(t)) return "";
-  const c = DB.notes.themes[t], tag = (x) => (x.note ? `<span class="ntag">補足</span>` : "");
-  return `<details class="note" ${open ? "open" : ""}><summary>テーマの要点：${esc(themeName(t))}</summary>
-    <ul class="pts">${c.points.map((p) => `<li>${esc(p.t)}${tag(p)}</li>`).join("")}</ul>
-    ${c.traps && c.traps.length ? `<div class="traps"><div class="th">ひっかけに注意</div><ul>${c.traps.map((x) => `<li><span class="w">✕ ${esc(x.wrong)}</span><span class="r">→ ${esc(x.right)}${tag(x)}</span></li>`).join("")}</ul></div>` : ""}
-    <div class="small muted">過去の出題：${esc(pastRefs(t).join("・"))}</div>
-    <div class="small muted">要点は過去問の正しい記述をもとにまとめたものです（「補足」は正答の文に直接は書かれていない説明）。</div></details>`;
+  const c = DB.notes.themes[t], tag = (x) => (x.note ? `<span class="ntag">補足</span>` : ""), pr = pastRefs(t);
+  return `<details class="note" ${open ? "open" : ""}><summary><span class="nchip">要点</span>${esc(themeName(t))}</summary>
+    <ul class="pts">${(c.points || []).map((p) => `<li>${headNote(p.t)}${tag(p)}</li>`).join("")}</ul>
+    ${c.traps && c.traps.length ? `<div class="traps"><div class="th">ひっかけに注意</div>${c.traps.map((x) => `<div class="trap"><div class="w"><span class="lb">誤</span>${fmtNote(x.wrong)}</div><div class="r"><span class="lb">正</span>${fmtNote(x.right)}${tag(x)}</div></div>`).join("")}</div>` : ""}
+    <div class="nfoot small muted">過去の出題 ${pr.n}/${pr.total}回（${esc(pr.labels.join("・"))}）<br>要点は過去問の正しい記述をもとにまとめたものです。「補足」は正答の文に直接は書かれていない説明です。</div></details>`;
 }
 
 /* ---------- home blocks ---------- */
@@ -786,7 +808,8 @@ function todayHTML() {
   if (ft.length) {
     h += `<div class="focus"><div class="fh">週末に：テーマで固める</div>
       <div class="small muted">試験で初めて出る問題に強いテーマから。要点を読んでから、そのテーマの全問を解きます。</div>
-      ${ft.map((t) => `<div class="frow"><span class="fn">${esc(themeName(t.id))}</span><span class="small muted num">習熟 ${t.m}/${t.ids.length}</span>
+      ${ft.map((t, i) => `<div class="frow"><span class="fno num">${i + 1}</span><div class="fb"><div class="fn">${esc(themeName(t.id))}</div>
+        <div class="fm"><span class="bar ${t.m === t.ids.length ? "ok" : ""}"><i style="width:${pct(t.m, t.ids.length)}%"></i></span><span class="small muted num">習熟 ${t.m}/${t.ids.length}</span></div></div>
         <button class="btn sm" data-act="focus" data-theme="${t.id}">${S.sessions[`review:focus:${t.id}`] ? "続き" : "要点から"}</button></div>`).join("")}</div>`;
   }
   if (DB.themes.length) {
@@ -940,9 +963,8 @@ function renderRunner() {
     h += `<div class="feedback ${ok ? "ok" : "ng"}">
       <div class="verdict">${ok ? "正解" : "不正解"}　<span class="small" style="color:var(--ink);font-weight:400">正答 ${CIRC[I.answer - 1]} ${esc(I.options[I.answer - 1].length > 24 ? "" : I.options[I.answer - 1])}${ok ? "" : `／あなたの解答 ${CIRC[s.answers[id] - 1]}`}</span></div>
       <div class="exp">${esc(I.it.exp)}</div>
-      ${noteHTML(I.theme, !ok || s.ids.some((x) => x !== id && s.checked[x] && partKey(DB.items[x]) === partKey(I) && s.answers[x] !== DB.items[x].answer))}
       ${st ? `<div class="small muted">この問題の通算：${st.c} / ${st.n} 正解　${isMastered(id) ? `<span class="mastered">習熟（2回続けて正解）</span>` : ok ? "あと1回続けて正解で習熟" : ""}</div>` : ""}
-    </div>`;
+    </div>${noteHTML(I.theme, !ok || s.ids.some((x) => x !== id && s.checked[x] && partKey(DB.items[x]) === partKey(I) && s.answers[x] !== DB.items[x].answer))}`;
   }
   h += `</div>`;
 
