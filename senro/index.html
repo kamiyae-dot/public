@@ -510,7 +510,7 @@ function packIds(st, kind) {
   if (kind === "rep") {
     if (!DB.fc) return [];
     const rp = (id) => fcOf(id)?.rp || 0, pos = Object.fromEntries(DB.order.map((id, i) => [id, i]));
-    return DB.order.filter((id) => rp(id) > 0).sort((a, b) => rp(b) - rp(a) || pos[a] - pos[b]);
+    return DB.order.filter((id) => rp(id) > 0).sort((a, b) => rp(b) - rp(a) || fcOf(b).star - fcOf(a).star || fcOf(b).s - fcOf(a).s || pos[a] - pos[b]);
   }
   const ts = st.filter((t) => (kind === "every" ? t.tier === "every" : t.tier === "every" || t.tier === "due"));
   return ts.flatMap((t) => (kind === "every" ? t.ids : t.ids.filter((id) => !S.stats[id] || S.stats[id].last === 0)));
@@ -703,8 +703,8 @@ const whyChips = (f) => f.why.map((w) => `<span class="${/少なめ/.test(w) ? "
 /* 再出題の見込み（過去問とほぼ同じ問題が次回もう一度出る数）と、その予想を過去の回で試した結果 */
 function repeatHTML() {
   const r = DB.fc && DB.fc.repeat; if (!r || !r.backtest) return "";
-  const b = r.backtest, top = Math.round((150 / (b.cands / b.rounds)) * 10) * 10;
-  return `<div class="rep small"><b>次回の再出題 見込み 約${Math.round(r.expected)}小問</b>（過去問とほぼ同じ問題）。直近${b.rounds}回の検証では予想上位${top}%で実際の再出題の<b>${pct(b.top150, b.rep)}%</b>をカバー（予想度に反映済み）。</div>`;
+  const b = r.backtest; if (!b.picked) return "";
+  return `<div class="rep small"><b>次回の再出題 見込み 約${Math.round(r.expected)}小問</b>（過去問とほぼ同じ問題）。直近${b.rounds}回で試すと、直前パック「再出題の見込みが高い問題」と同じ選び方（毎回約${Math.round(b.picked / b.rounds)}小問）に、実際の再出題の<b>${pct(b.hit, b.rep)}%</b>が入りました。</div>`;
 }
 function todayHTML() {
   if (!DB.fc && !DB.themes.length) return "";
@@ -774,7 +774,7 @@ function renderThemes() {
       <div class="pack-btns">
         <button class="rbtn" data-act="pack" data-kind="every" ${pEvery ? "" : "disabled"}><span class="small">◎ほぼ毎回のテーマをまとめて${sEvery ? "（続きから）" : ""}</span><b class="num">${pEvery}<span class="small"> 解答</span></b><span class="small muted">本番でほぼ確実に出るところを固める</span></button>
         <button class="rbtn" data-act="pack" data-kind="hit" ${pHit ? "" : "disabled"}><span class="small">◎＋△の未着手・間違えた問題だけ${sHit ? "（続きから）" : ""}</span><b class="num">${pHit}<span class="small"> 解答</span></b><span class="small muted">出やすいのにまだ取れていない問題</span></button>
-        ${pRep ? `<button class="rbtn wide" data-act="pack" data-kind="rep"><span class="small">再出題の見込みが高い問題${sRep ? "（続きから）" : ""}</span><b class="num">${pRep}<span class="small"> 解答</span></b><span class="small muted">前に出た問題がそのまま出やすい間隔に来ているもの（見込みの高い順）</span></button>` : ""}
+        ${pRep ? `<button class="rbtn wide" data-act="pack" data-kind="rep"><span class="small">再出題の見込みが高い問題${sRep ? "（続きから）" : ""}</span><b class="num">${pRep}<span class="small"> 解答</span></b><span class="small muted">4〜8回前に1度だけ出た問題（再出題の7割がここから）</span></button>` : ""}
       </div></div></section>
 
     <section class="section"><div class="section-head"><h2>テーマ一覧</h2><span class="small muted">次回出やすい順</span></div>
