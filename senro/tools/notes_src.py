@@ -82,6 +82,7 @@ def main():
             if p["theme"] != t: continue
             lines.append(f"\n## {k}")
             for kind, s in material(p): lines.append(f"【{kind}】\n{s}")
+            for it in p["items"]: lines.append(f"（参考・既存の解説 {it['label']}）{it.get('exp', '')}")
         (d / f"{t}.txt").write_text("\n".join(lines), encoding="utf-8")
     if "--json" in sys.argv:
         print(json.dumps({"rank": ids, "top": top, "coverTop": round(cover, 3)}, ensure_ascii=False))
