@@ -81,6 +81,12 @@ A = {  # 回: 問1〜問20 のテーマ
  "r07-2": "em_ind em_res ele_gate ele_venn trn_sync mea_meter trn_cap trn_line trn_pcm ip_qos tr_hold sw_net sw_ipconv sw_num rad_ss ip_cloud rad_ant opt_pon pwr_3ph opt_amp",
  "r08-1": "em_cap em_res ele_amp ele_logic trn_code mea_bridge trn_line trn_mux trn_code sw_ipconv tr_survey sw_ims opt_access ip_tcpip sw_np ip_sec rad_ant opt_pon pwr_protect cab_opt",
 }
+# 収録外の古い回から data/extra.json に入れた「出題傾向が高い問題」のテーマ
+EXTRA = {
+ "r02-2:8-1": "trn_sn", "r02-2:17-1": "rad_sat",
+ "r03-1:3-1": "trn_mod", "r03-1:5-1": "trn_mod", "r03-1:9-1": "ip_tcpip", "r03-1:11-1": "tr_load", "r03-1:14-1": "ip_tcpip",
+ "r03-1:15-1": "sw_signal", "r03-1:16-1": "ip_sec", "r03-1:17-1": "rad_ant", "r03-1:18-1": "opt_param",
+}
 ids = {t[0] for t in T}
 parts = {}
 for ex, s in A.items():
@@ -88,6 +94,8 @@ for ex, s in A.items():
     for i, t in enumerate(xs, 1):
         assert t in ids, (ex, i, t); parts[f"{ex}:{i}-1"] = t
 unused = ids - set(parts.values()); assert not unused, unused
+for k, th in EXTRA.items():
+    assert th in ids, (k, th); parts[k] = th
 p = ROOT / "data/themes.json"
 old = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 out = {"schema": 1, "themes": [{"id": a, "name": b, "topic": c} for a, b, c in T], "parts": parts}

@@ -260,6 +260,7 @@ details.fold[open] > summary::before { transform: rotate(90deg); }
 .pack-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .pack-btns .rbtn b { font-size: 18px; }
 @media (max-width: 520px) { .pack-btns { grid-template-columns: minmax(0, 1fr); } }
+.pack-btns .rbtn:nth-child(3) { grid-column: 1 / -1; }
 .tier-head { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; padding: 8px 0 4px; border-bottom: 1px solid var(--ink); }
 .tier-head h3 { font-size: 15px; }
 .trow { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -294,6 +295,8 @@ details.fold[open] > summary::before { transform: rotate(90deg); }
 .fq { display: flex; flex-wrap: wrap; gap: 4px; }
 .qchip { font-size: 12px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
 .qchip.peak { border-color: var(--omr); }
+.qchip.x { border-style: dashed; }
+.xtag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--omr); border: 1px solid var(--omr); border-radius: 4px; padding: 0 5px; margin-right: 6px; vertical-align: 1px; }
 .qchip.ok { background: var(--ok-soft); border-color: var(--ok); }
 .qchip.ng { background: var(--ng-soft); border-color: var(--ng); }
 .notice { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; line-height: 1.7; color: var(--ink); }
@@ -348,6 +351,9 @@ async function loadData() {
   const avail = DB.manifest.exams.filter((e) => e.file);
   const loaded = await Promise.all(avail.map((e) => fetch(e.file, { cache: "no-cache" }).then((r) => r.json()).catch(() => null)));
   loaded.forEach((ex) => ex && indexExam(ex));
+  // 出題傾向が高い問題（任意）：収録外の古い回のうち予想の高い問題だけ。試験回の一覧には出さない
+  const xt = await fetch("data/extra.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (xt && Array.isArray(xt.exams)) xt.exams.forEach((ex) => { if (!DB.exams[ex.id]) indexExam({ ...ex, extra: true }); });
   // 頻出テーマ（任意）：読めなくても他の機能は通常どおり
   const th = await fetch("data/themes.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (th && Array.isArray(th.themes) && th.parts) {
@@ -504,7 +510,7 @@ const TIERS = [
   { id: "some", mark: "・", name: "ときどき", note: "10回中2〜3回出題" },
   { id: "rare", mark: "", name: "まれ", note: "10回中1回だけ出題" },
 ];
-const shortLabel = (label) => label.replace(/令和(\d+)年度 第(\d)回/, "R$1-$2");
+const shortLabel = (label) => label.replace(/(令和|平成)(\d+|元)年度 第(\d)回/, (_, g, y, n) => `${g === "平成" ? "H" : "R"}${y === "元" ? 1 : y}-${n}`);
 function examSeq() { return DB.manifest.exams.filter((e) => DB.exams[e.id]).map((e) => e.id).reverse(); }
 function themeStats() {
   if (!DB.themes.length) return [];
@@ -574,8 +580,8 @@ function startReview(type, param) {
   else if (type === "fc") {
     const key = `review:fc:${param}`;
     if (S.sessions[key]) return openRunner(key);
-    ids = fcSetIds(param); if (!ids.length) return;
-    title = param === "top" ? "予想問題：本命（各位置1問）" : param === "wide" ? "予想問題：拡大版（各位置の候補すべて）" : `予想問題：問${param.slice(5)}の候補`;
+    ids = param === "extra" ? extraIds() : fcSetIds(param); if (!ids.length) return;
+    title = param === "top" ? "予想問題：本命（各位置1問）" : param === "wide" ? "予想問題：拡大版（各位置の上位3問）" : param === "extra" ? "予想問題：収録外の出題傾向が高い問題" : `予想問題：問${param.slice(5)}の候補`;
     newSession(key, "review", title, ids, { origin: "forecast" });
     return openRunner(key);
   }
@@ -745,7 +751,7 @@ function todayHTML() {
     const st = themeStats(), cnt = (id) => st.filter((t) => t.tier === id).length;
     h += `<div class="foot-row"><button class="btn link" style="flex:1" data-act="themes">直前期に：頻出テーマ一覧（◎${cnt("every")}・△${cnt("due")}）</button></div>`;
   }
-  if (fcSlots().length) h += `<div class="foot-row"><button class="btn link" style="flex:1" data-act="forecast">次回の予想問題（再出題の見込み 約${Math.round(DB.fc.expectedRepeats || 0)}問）</button></div>`;
+  if (fcSlots().length) h += `<div class="foot-row"><button class="btn link" style="flex:1" data-act="forecast">次回の予想問題（20問中 再出題の見込み 約${Math.round(DB.fc.expectedRepeats || 0)}問${extraIds().length ? `・収録外 ${extraIds().length}問を含む` : ""}）</button></div>`;
   return h + `</div></section>`;
 }
 function examListHTML() {
@@ -817,15 +823,17 @@ function renderThemes() {
 }
 
 /* ---------- 次回の予想問題（data/forecast.json の slots を表示） ----------
-   システムは問題の位置ごとに分野が決まっており、過去問が同じ位置にそのまま再出題される。
-   tools/forecast.py が「経過回数ごとの再出題率」から位置ごとの候補問題とテーマの確率を計算している。 */
+   システムは問題の位置ごとに分野が決まっており、過去問が同じ位置にそのまま再出題される（R3-2 以降は毎回20問中14〜18問）。
+   tools/forecast.py が、収録外の古い回（H27-1〜R3-1）も含む22回分から「前回からの回数・これまでの出題回数ごとの再出題率」を数え、
+   位置ごとの候補問題を計算している。収録外で予想の高い問題は data/extra.json に入っている。 */
 const fcSlots = () => (DB.fc && Array.isArray(DB.fc.slots) ? DB.fc.slots : []);
 const keyIds = (k) => DB.order.filter((id) => partKey(DB.items[id]) === k);
 function fcSetIds(kind) {
   const sl = fcSlots(), slot = kind.startsWith("slot:") ? +kind.slice(5) : null;
-  const keys = sl.filter((s) => slot === null || s.slot === slot).flatMap((s) => (kind === "top" ? s.qs.slice(0, 1) : s.qs).map((x) => x.key));
+  const keys = sl.filter((s) => slot === null || s.slot === slot).flatMap((s) => (kind === "top" ? s.qs.slice(0, 1) : kind === "wide" ? s.qs.slice(0, 3) : s.qs).map((x) => x.key));
   return [...new Set(keys)].flatMap(keyIds);
 }
+const extraIds = () => DB.order.filter((id) => DB.items[id].exam.extra);
 function goForecast() { Object.assign(View, { name: "forecast", key: null, sel: null, nav: false, confirm: null }); render(); window.scrollTo(0, 0); }
 function renderForecast() {
   const m = DB.manifest, sl = fcSlots(), fc = DB.fc;
@@ -833,42 +841,44 @@ function renderForecast() {
   const days = m.nextExam ? Math.ceil((new Date(m.nextExam.date + "T00:00:00+09:00") - Date.now()) / 86400000) : null;
   const tname = Object.fromEntries(DB.themes.map((t) => [t.id, t]));
   const pc = (a, b) => Math.round((a / (b || 1)) * 100);
-  const bt = fc.backtest || null, hz = fc.hazard || {}, rbe = fc.repeatsByExam || {};
-  const nTop = fcSetIds("top").length, nWide = fcSetIds("wide").length;
-  const sTop = S.sessions["review:fc:top"], sWide = S.sessions["review:fc:wide"];
+  const bt = fc.backtest || null, hz = fc.hazard || {}, rbe = fc.repeatsByExam || {}, hist = fc.history || {};
+  const label = (e) => shortLabel(DB.exams[e]?.label || (hist.labels || {})[e] || e);
+  const nTop = fcSetIds("top").length, nWide = fcSetIds("wide").length, nX = extraIds().length;
+  const sTop = S.sessions["review:fc:top"], sWide = S.sessions["review:fc:wide"], sX = S.sessions["review:fc:extra"];
   const qstate = (k) => {
     const ids = keyIds(k), st = ids.map((id) => S.stats[id]).filter(Boolean);
     if (!st.length) return ""; return st.some((x) => x.last === 0) ? "ng" : ids.every(isMastered) ? "ok" : "";
   };
-  const hzRate = (l) => (hz[l] && hz[l].n ? pc(hz[l].hit, hz[l].n) : null);
-  const peak = Object.keys(hz).filter((l) => hz[l].n >= 15 && hz[l].hit / hz[l].n >= 0.12).map(Number);
-  const isPeak = (lag) => peak.includes(lag) || (lag > Math.max(...peak, 0) && peak.length > 0);
+  // 前回の出題からの回数ごとの再出題率（6回以上は2回ずつまとめてある）
+  const hzTxt = Object.keys(hz).map(Number).filter((l) => l >= 4 && l <= 12 && hz[l].n).map((l) => `${l >= 6 ? `${l}〜${l + 1}` : l}回後 ${pc(hz[l].hit, hz[l].n)}%`).join("・");
+  const isPeak = (lag) => lag >= 5 && lag <= 12;
   const recent = Object.entries(rbe).slice(-5);
 
   let h = `<div class="tbar"><button class="btn sm ghost" data-act="home">← ホーム</button><h1>次回の予想問題</h1></div>
     <header class="masthead" style="margin-top:10px">
       ${days !== null && days >= 0 ? `<div class="countdown"><span class="small">${esc(m.nextExam.label)}まで</span><span class="big">${days}</span><span class="small">日</span></div>` : ""}
       <div class="howto small">
-        <div>この科目は<b>問題の位置ごとに分野が決まっていて</b>（問1〜2 電気磁気、問3〜4 電子回路 など）、さらに<b>過去問が同じ位置にそのまま再出題</b>されます。再出題は最近ふえていて、${recent.map(([e, n]) => `${shortLabel(DB.exams[e]?.label || e)} ${n}問`).join("・")}でした。</div>
-        <div>再出題されるのは<b>${peak.length ? `${Math.min(...peak)}回以上前` : "数回前"}の問題が中心</b>（${[4, 5, 6, 7].filter((l) => hzRate(l) !== null).map((l) => `${l}回前 ${hzRate(l)}%`).join("・")}）で、直近3回の問題はほとんど出ません。一度再出題された問題がまた出ることもまれです。これをもとに位置ごとの候補問題を絞り込みました。次回の再出題は<b>約${Math.round(fc.expectedRepeats || 0)}問</b>の見込みです。</div>
-        <div class="muted">予想は過去の傾向にもとづく目安です。新作の問題も半分ほど出るので、頻出テーマと組み合わせて使ってください。</div>
+        <div>この科目は<b>問題の位置ごとに分野が決まっていて</b>（問1〜2 電気磁気、問3〜4 電子回路 など）、<b>大半が過去問の同じ位置への再出題</b>です。収録外の古い回（${label(hist.from || "h27-1")}〜）まで調べると、20問中の再出題は ${recent.map(([e, n]) => `${label(e)} ${n}問`).join("・")}でした。</div>
+        <div>再出題されるのは<b>前回の出題から5〜12回後の問題</b>が中心です（${hzTxt}）。直近4回に出た問題はほとんど出ず、13回以上出ていない問題も出ません。2回・3回と出た問題も、また同じ間隔で出ます。これをもとに位置ごとの候補問題を絞り込みました。次回の再出題は<b>約${Math.round(fc.expectedRepeats || 0)}問</b>の見込みです。</div>
+        <div class="muted">予想は過去の傾向にもとづく目安です。候補に入らない新作や古い問題も数問は出ます。</div>
       </div>
     </header>`;
   if (bt) h += `<section class="section"><div class="section-head"><h2>この予想の当たり具合</h2><span class="small muted">過去${bt.rounds}回で検証</span></div>
       <div class="evid">
-        <div><b>${bt.top3}/${bt.rep}</b><span class="small">再出題を各位置の上位3問で捕捉</span></div>
-        <div><b>${bt.star3}/${bt.rep}</b><span class="small">再出題が予想度3の問題だった</span></div>
-        <div><b>${pc(bt.t1, bt.slots)}%</b><span class="small">本命テーマが的中</span></div>
-        <div class="cap">${shortLabel(DB.exams[bt.from]?.label || bt.from)}〜${shortLabel(DB.exams[bt.to]?.label || bt.to)}の各回を、それより前の回だけを使って同じ方法で予想し、答え合わせした結果です（再出題 ${bt.rep}問・${bt.slots}位置）。${bt.legacy ? `位置ごとの出題回数だけで予想する方法（法規ドリルと同じ方法）では、上位3問で ${bt.legacy.top3}/${bt.rep}・本命テーマ ${pc(bt.legacy.t1, bt.slots)}% でした。` : ""}</div>
+        <div><b>${pc(bt.top3, bt.slots)}%</b><span class="small">実際の問題が各位置の上位3問に入っていた</span></div>
+        <div><b>${pc(bt.top5, bt.slots)}%</b><span class="small">上位5問まで広げた場合</span></div>
+        <div><b>${bt.rep}/${bt.slots}</b><span class="small">そもそも過去問の再出題だった問題</span></div>
+        <div class="cap">${label(bt.from)}〜${label(bt.to)}の各回（${bt.slots}問）を、それより前の回だけを使って同じ方法で予想し、答え合わせした結果です。${bt.window10 ? `収録している直近10回だけで予想すると、上位5問に入ったのは ${pc(bt.window10.top5, bt.slots)}% でした（古い回の問題は候補にできないため）。` : ""}</div>
       </div></section>`;
   h += `<section class="section"><div class="pack"><div class="t">予想問題をまとめて解く</div>
       <div class="pack-btns">
         <button class="rbtn" data-act="rfc" data-kind="top" ${nTop ? "" : "disabled"}><span class="small">本命：各位置で最も出やすい1問${sTop ? "（続きから）" : ""}</span><b class="num">${nTop}<span class="small"> 問</span></b><span class="small muted">本番1回分の予想セット</span></button>
-        <button class="rbtn" data-act="rfc" data-kind="wide" ${nWide ? "" : "disabled"}><span class="small">拡大版：各位置の候補をすべて${sWide ? "（続きから）" : ""}</span><b class="num">${nWide}<span class="small"> 問</span></b><span class="small muted">再出題の取りこぼしを減らす</span></button>
+        <button class="rbtn" data-act="rfc" data-kind="wide" ${nWide ? "" : "disabled"}><span class="small">拡大版：各位置の上位3問${sWide ? "（続きから）" : ""}</span><b class="num">${nWide}<span class="small"> 問</span></b><span class="small muted">再出題の取りこぼしを減らす</span></button>
+        ${nX ? `<button class="rbtn" data-act="rfc" data-kind="extra"><span class="small">収録外の古い回から：出題傾向が高い問題${sX ? "（続きから）" : ""}</span><b class="num">${nX}<span class="small"> 問</span></b><span class="small muted">過去10回には無いが、次回出る見込みが高い問題</span></button>` : ""}
       </div></div></section>
 
     <section class="section"><div class="section-head"><h2>位置ごとの予想</h2><span class="small muted">%は出る確率の目安</span></div>
-      <div class="strip-key"><span class="qchip peak">R6-1・5回前 19%</span>再出題が多い間隔 <span class="qchip ok">習熟済</span><span class="qchip ng">要復習</span></div>
+      <div class="strip-key"><span class="qchip peak">R5-1・7回前 25%</span>再出題が多い間隔 <span class="qchip x">R3-1</span>収録外 <span class="qchip ok">習熟済</span><span class="qchip ng">要復習</span></div>
       <div class="panel">`;
   sl.forEach((s) => {
     const inProg = !!S.sessions[`review:fc:slot:${s.slot}`];
@@ -877,7 +887,7 @@ function renderForecast() {
     h += `<div class="frow" id="slot-${s.slot}"><div class="fslot">問${s.slot}<span class="small muted" style="font-family:inherit;font-weight:400">　${esc(top ? DB.topics[top.topic] || "" : "")}・再出題の見込み ${Math.round(s.prep * 100)}%</span></div>
       <button class="btn sm" data-act="rfc" data-kind="slot:${s.slot}" ${n ? "" : "disabled"}>${inProg ? "続き" : "解く"}<span class="small muted"> ${n}問</span></button>
       <div class="fbody"><div class="fcand">${s.themes.slice(0, 3).filter((t) => tname[t.id] && t.p >= 0.03).map((t, i) => `<div class="fc${i ? "" : " top"}" style="--w:${Math.round(t.p * 100)}%"><span class="nm">${esc(tname[t.id].name)}</span><span class="pc">${Math.round(t.p * 100)}%</span></div>`).join("")}</div>
-        ${s.qs.length ? `<div class="fq">${s.qs.map((x) => { const e = DB.exams[x.key.split(":")[0]]; const it = keyIds(x.key)[0]; return e ? `<span class="qchip ${isPeak(x.lag) ? "peak" : ""} ${qstate(x.key)}" title="${esc(e.label)} 問${x.key.split(":")[1].split("-")[0]}${it && DB.items[it].theme && tname[DB.items[it].theme] ? "：" + esc(tname[DB.items[it].theme].name) : ""}">${esc(shortLabel(e.label))}・${x.lag}回前 ${Math.round(x.p * 100)}%</span>` : ""; }).join("")}</div>` : `<div class="small muted">再出題の候補なし（新作の問題が出やすい位置）</div>`}</div></div>`;
+        ${s.qs.length ? `<div class="fq">${s.qs.map((x) => { const e = DB.exams[x.key.split(":")[0]]; const it = keyIds(x.key)[0]; return e ? `<span class="qchip ${isPeak(x.lag) ? "peak" : ""} ${e.extra ? "x" : ""} ${qstate(x.key)}" title="${esc(e.label)} 問${x.key.split(":")[1].split("-")[0]}${e.extra ? "（収録外）" : ""}${it && DB.items[it].theme && tname[DB.items[it].theme] ? "：" + esc(tname[DB.items[it].theme].name) : ""}${x.n >= 2 ? `・これまで${x.n}回出題` : ""}">${esc(shortLabel(e.label))}・${x.lag}回前${x.n >= 2 ? `・${x.n}回目` : ""} ${Math.round(x.p * 100)}%</span>` : ""; }).join("")}</div>` : `<div class="small muted">再出題の候補なし（新作の問題が出やすい位置）</div>`}</div></div>`;
   });
   h += `</div></section>`;
   $app.innerHTML = h;
@@ -931,7 +941,7 @@ function renderRunner() {
 
   const subLabel = I.p.no ? `(${I.p.no})` : "";
   h += `<div class="stack">
-    <div class="qhead"><div class="qno">${multiExam ? `<span class="small muted">${esc(I.exam.label)}　</span>` : ""}${SINGLE() ? `問${I.q.no}` : `問${I.q.no} ${subLabel} <span class="lbl">（${esc(I.label)}）</span>`}</div>
+    <div class="qhead"><div class="qno">${multiExam ? `<span class="small muted">${esc(I.exam.label)}　</span>` : ""}${I.exam.extra ? `<span class="xtag">収録外・出題傾向が高い問題</span>` : ""}${SINGLE() ? `問${I.q.no}` : `問${I.q.no} ${subLabel} <span class="lbl">（${esc(I.label)}）</span>`}</div>
       <div class="row"><span class="small muted">${DB.topics[I.topic] || ""}・${I.points}点</span>${I.it.verify && checked ? `<span class="verify">解説要確認</span>` : ""}</div></div>
     ${!isExam && fcOf(id) ? `<div class="why"><span class="small muted" style="background:none;padding:0">出題予想</span>${fcMark(fcOf(id).star)}${whyChips(fcOf(id))}</div>` : ""}
     <div class="qtext">
