@@ -2,3 +2,4 @@ system/tools/.cache/
 __pycache__/
 senro/tools/.cache/
 denso/tools/.cache/
+tools/.cache/
