@@ -83,9 +83,22 @@ FAM = {r: sorted(ks, key=lambda k: P[exk(k)]) for r, ks in FAM.items()}
 FIDX = {r: sorted({P[exk(k)] for k in ks}) for r, ks in FAM.items()}
 FOF = {k: r for r, ks in FAM.items() for k in ks}
 H_START = P.get("h30-1", 0)   # それより前は「初出」に見える問題が多い（さらに古い回が手元に無い）ので数えない
-# 区切りは粗く：前回からの間隔 1〜3回／4〜8回／9回以上 × これまでの出題 1回／2回以上。
-# 細かく分けると件数の少ない区分が偶然高く出て、過去の回での答え合わせが悪くなる（R6-1〜R8-1で確認）
-bucket = lambda L, n: (0 if L <= 3 else 1 if L <= 8 else 2, min(n, 2))
+# 区切りは粗く：前回からの間隔 1〜3回／4〜8回／9回以上 × テーマが出ていない回数 1回／2〜3回／4回以上。
+# 線路設備と同じ「これまでの出題 1回／2回以上」で分けるより、同じ数を選んだときの的中が多い
+# （R6-1〜R8-1 で毎回上位50問：28 対 17、R4-1〜R8-1：33 対 20）。
+# 伝送交換は「回数」の代わりに「そのテーマが何回出ていないか（1回／2〜3回／4回以上）」で分ける。
+# 同じ問題でも、テーマが直前の回に別の形で出ていると再出題されにくい（R4-1〜R8-1 の前回から4〜8回の問題で、
+# テーマが前回出た 2.2%・4回以上出ていない 10.2%）。古い回の小問のテーマは history.json の unitTheme（自動で付けたもの）。
+UT = HI.get("unitTheme", {})
+thk = lambda k: TH["parts"].get(k) or UT.get(k)
+TIDX_ALL = collections.defaultdict(set)
+for k in units:
+    if thk(k): TIDX_ALL[thk(k)].add(P[exk(k)])
+FTH = {r: thk(ks[-1]) for r, ks in FAM.items()}
+def theme_gap(r, t):
+    return t - max(i for i in TIDX_ALL.get(FTH[r], set()) | set(FIDX[r]) if i < t)
+bucket = lambda r, t, prev: (0 if t - prev[-1] <= 3 else 1 if t - prev[-1] <= 8 else 2,
+                             0 if theme_gap(r, t) <= 1 else 1 if theme_gap(r, t) <= 3 else 2)
 
 def hazard(T):
     """T より前の回だけで、(前回からの回数, それまでの出題回数) ごとの再出題率を数える"""
@@ -94,10 +107,10 @@ def hazard(T):
         for t in range(H_START, T):
             prev = [i for i in idx if i < t]
             if not prev: continue
-            b = bucket(t - prev[-1], len(prev)); opp[b] += 1; hit[b] += t in idx
+            b = bucket(r, t, prev); opp[b] += 1; hit[b] += t in idx
     base = sum(hit.values()) / max(1, sum(opp.values()))   # 全体の再出題率に寄せて平滑化
-    def h(L, n, prior=20.0):
-        b = bucket(L, n); return (hit[b] + base * prior) / (opp[b] + prior)
+    def h(r, t, prev, prior=20.0):
+        b = bucket(r, t, prev); return (hit[b] + base * prior) / (opp[b] + prior)
     return h, opp, hit
 
 def fam_probs(T):
@@ -105,7 +118,7 @@ def fam_probs(T):
     out = {}
     for r, idx in FIDX.items():
         prev = [i for i in idx if i < T]
-        if prev: out[r] = (h(T - prev[-1], len(prev)), T - prev[-1], len(prev))
+        if prev: out[r] = (h(r, T, prev), T - prev[-1], len(prev), theme_gap(r, T))
     return out
 
 # 検証：R6-1〜R8-1 の各回を、それより前の回だけで予想して答え合わせ。
@@ -124,7 +137,7 @@ for e in [x for x in seq if P[x] >= P.get("r06-1", NA)]:
     bt["from"] = bt["from"] or e; bt["to"] = e
 h_next, opp, hit = hazard(NA)
 FP = fam_probs(NA)
-expected = sum(p for p, _, _ in FP.values())
+expected = sum(p for p, *_ in FP.values())
 REP_MIN = top_p({r: v for r, v in FP.items() if any(exk(x) in seq for x in FAM[r])})
 label_of = {e["id"]: e["label"] for e in HI["exams"] + man["exams"]}
 short = lambda e: re.sub(r"令和(\d+)年度 第(\d)回", r"R\1-\2", re.sub(r"平成(\d+)年度 第(\d)回", r"H\1-\2", label_of.get(e, e))).replace("令和元年度 第2回", "R1-2")
@@ -133,11 +146,11 @@ def rep_prob(k):
     """小問 k が属する同じ問題グループの次回出題確率と根拠。最新の収録版でない古い版は半分に割り引く"""
     r = FOF.get(k)
     if r not in FP: return 0.0, None
-    p, lag, n = FP[r]
+    p, lag, n, tg = FP[r]
     solv = [x for x in FAM[r] if exk(x) in seq or x in EXTRA_KEYS]
     p_k = p if (solv and solv[-1] == k) else p * 0.5
     last = exk(FAM[r][-1])
-    return p_k, (lag, n, last)
+    return p_k, (lag, n, last, tg)
 
 EXTRA_KEYS = {u["key"] for e in EXTRA["exams"] for u in e["parts"]} if EXTRA["exams"] else set()
 
@@ -164,10 +177,11 @@ for k, v in parts.items():
     pk, info_r = rep_prob(k)
     s += 2.0 * pk
     if info_r and info_r[1] >= 2 and pk >= REP_MIN:
-        lag, n, last = info_r
+        lag, n, last, tg = info_r
         why.insert(0, f"{lag}回前（{short(last)}）に出題・過去{n}回" + ("・再出題が多い間隔" if 4 <= lag <= 8 else ""))
     elif info_r and pk >= REP_MIN:
-        why.insert(0, f"{info_r[0]}回前に出題" + ("・再出題が多い間隔" if 4 <= info_r[0] <= 8 else ""))
+        lag, tg = info_r[0], info_r[3]
+        why.insert(0, f"{lag}回前に出題" + ("・再出題が多い間隔" if 4 <= lag <= 8 else ""))
     if not why: why.append(f"出題 {t['count']}/{N}回")
     out[k] = dict(s=round(s, 3), why=why, n=v["n"])
     if info_r and pk >= REP_MIN: out[k]["rp"] = round(pk, 3)  # 再出題の見込み（直前パック用）

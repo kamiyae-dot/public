@@ -11,8 +11,11 @@
   ・同じ問題：本文＋解答群を正規化（NFKC・空白と空欄記号と丸数字を除く）した文の一致率が 0.8 以上、
     または 本文（解答群より前）の一致率が 0.85 以上で、文章の選択肢の半分以上が同じ文（一致率 0.85 以上）＝選択肢を一部入れ替えた再出題。
     連鎖はまとめる。
+  ・古い回の小問のテーマ（unitTheme）：同じ問題グループに収録回の小問があればそのテーマ。無ければ、
+    文字2〜3文字の並びの TF-IDF で最も近い収録回の小問のテーマ（収録10回で1回分を伏せて試すと正解82%）。
+    forecast.py が「そのテーマが何回出ていないか」を数えるのに使う。
 """
-import json, re, difflib, unicodedata, subprocess, pathlib, urllib.request
+import json, re, math, difflib, collections, unicodedata, subprocess, pathlib, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = ROOT / "tools" / ".cache"
@@ -96,10 +99,33 @@ def same_opts(a, b):
     return hit / len(a) >= 0.5
 
 
+def guess_themes(old_text, drill_text, thp, fams):
+    """古い回の小問ごとにテーマを付ける（同じ問題グループの収録回の小問 → 無ければ最も近い収録回の小問）"""
+    gram = lambda s: collections.Counter(s[i:i + n] for n in (2, 3) for i in range(len(s) - n + 1))
+    clean = lambda s: re.sub(r"[\s\d、。，．（）()「」]", "", s)
+    G = {k: gram(clean(v)) for k, v in {**drill_text, **old_text}.items()}
+    df = collections.Counter(g for c in G.values() for g in c); N = len(G)
+    def vec(c):
+        v = {g: (1 + math.log(n)) * math.log(N / df[g]) for g, n in c.items()}; z = math.sqrt(sum(x * x for x in v.values())) or 1
+        return {g: x / z for g, x in v.items()}
+    V = {k: vec(c) for k, c in G.items()}
+    fam_theme = {}
+    for g in fams:
+        ds = [k for k in g if k in thp]
+        if ds:
+            for k in g: fam_theme[k] = thp[ds[-1]]
+    out = {}
+    for k in old_text:
+        if k in fam_theme: out[k] = fam_theme[k]; continue
+        best = max(drill_text, key=lambda d: sum(x * V[d].get(g, 0) for g, x in V[k].items()))
+        out[k] = thp[best]
+    return out
+
+
 def main():
     man = load("data/exams.json")
     drill = [e["id"] for e in reversed(man["exams"]) if e.get("file")]
-    text, stem, opts = {}, {}, {}
+    text, stem, opts, ttext = {}, {}, {}, {}
     exams = []
     for src, eid, label in OLD:
         t, a = fetch(src)
@@ -115,6 +141,7 @@ def main():
                 k = f"{eid}:{q['no']}-{p['no']}"
                 text[k] = norm(p.get("intro", "") + p.get("text", "") + "".join(o))
                 stem[k] = norm(p.get("intro", "") + p.get("text", "")); opts[k] = [norm(x) for x in o]
+                ttext[k] = text[k] + norm("".join(x for it in p["items"] for x in (it.get("options") or [])))
     keys = list(text); par = {k: k for k in keys}
     def F(k):
         while par[k] != k: par[k] = par[par[k]]; k = par[k]
@@ -131,7 +158,9 @@ def main():
     for k in keys: groups.setdefault(F(k), []).append(k)
     order = {e: i for i, e in enumerate([o[1] for o in OLD] + drill)}
     fams = sorted([sorted(g, key=lambda k: (order[ex(k)], k)) for g in groups.values() if len(g) > 1], key=lambda g: g[0])
-    (ROOT / "data/history.json").write_text(json.dumps({"schema": 1, "exams": exams, "families": fams}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    old_keys = [k for k in text if k not in ttext]
+    ut = guess_themes({k: text[k] for k in old_keys}, ttext, load("data/themes.json")["parts"], fams)
+    (ROOT / "data/history.json").write_text(json.dumps({"schema": 1, "exams": exams, "families": fams, "unitTheme": ut}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{len(exams)} old exams, {len(fams)} families covering {sum(map(len, fams))} units")
 
 

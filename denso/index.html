@@ -865,7 +865,7 @@ function renderThemes() {
       <div class="pack-btns">
         <button class="rbtn" data-act="pack" data-kind="every" ${pEvery ? "" : "disabled"}><span class="small">◎ほぼ毎回のテーマをまとめて${sEvery ? "（続きから）" : ""}</span><b class="num">${pEvery}<span class="small"> 解答</span></b><span class="small muted">本番でほぼ確実に出るところを固める</span></button>
         <button class="rbtn" data-act="pack" data-kind="hit" ${pHit ? "" : "disabled"}><span class="small">◎＋△の未着手・間違えた問題だけ${sHit ? "（続きから）" : ""}</span><b class="num">${pHit}<span class="small"> 解答</span></b><span class="small muted">出やすいのにまだ取れていない問題</span></button>
-        ${pRep ? `<button class="rbtn wide" data-act="pack" data-kind="rep"><span class="small">再出題の見込みが高い問題${sRep ? "（続きから）" : ""}</span><b class="num">${pRep}<span class="small"> 解答</span></b><span class="small muted">4〜8回前に1度だけ出た問題（再出題の7割がここから）</span></button>` : ""}
+        ${pRep ? `<button class="rbtn wide" data-act="pack" data-kind="rep"><span class="small">再出題の見込みが高い問題${sRep ? "（続きから）" : ""}</span><b class="num">${pRep}<span class="small"> 解答</span></b><span class="small muted">4〜8回前に出て、テーマも4回以上出ていない問題（1問あたりの再出題が他の5倍以上）</span></button>` : ""}
       </div></div></section>
 
     <section class="section"><div class="section-head"><h2>テーマ一覧</h2><span class="small muted">次回出やすい順</span></div>
