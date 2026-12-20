@@ -10,7 +10,7 @@
 
 法規ドリル・線路設備ドリル・電気通信システムドリル・伝送交換設備ドリルには、過去10回の出題傾向から次回出やすいテーマを優先して解ける「頻出テーマで学ぶ」があります（テーマの割り当ては `data/themes.json`・`senro/data/themes.json`・`system/data/themes.json`・`denso/data/themes.json`、確認用の一覧は `THEMES.md`・`senro/THEMES.md`・`system/THEMES.md`・`denso/THEMES.md`）。
 
-法規ドリルにはさらに「次回の予想問題」があります。小問の位置（問1(1)〜問5(5)）ごとの出題パターンから次回のテーマを予想し、過去問のほぼそのままの再出題が多い「3〜6回前」の問題を優先して選びます。ページ内に、過去の回で同じ予想をして答え合わせした結果（当たり具合）も表示します。新しい回を追加したら、`data/themes.json` の `parts` を更新したあと `python3 tools/similar.py` を実行して、再出題グループ（`similar`）を作り直してください。
+法規ドリルにはさらに「次回の予想問題」があります。小問の位置（問1(1)〜問5(5)）ごとの出題パターンから次回のテーマを予想し、過去問のほぼそのままの再出題が多い「3〜6回前」の問題を優先して選びます。ページ内に、過去の回で同じ予想をして答え合わせした結果（当たり具合）も表示します。本命（各位置1問）は、収録外の H27-1〜R3-1 を含む過去22回と突き合わせ（`tools/history.py` → `data/history.json`）、同じ問題が「前回の出題から何回後か・これまで何回出たか」ごとの再出題率で選んでいます（`tools/forecast.py` → `data/forecast.json`）。法規は何度も出ている問題ほどまた出やすく（3回以上出た問題が前回から3回後に出た割合は約3割）、R5-2〜R8-1 をそれより前の回だけで予想すると、実際の再出題58問のうち本命に25問が入りました（テーマと間隔の重みで選ぶ従来の本命は17問）。拡大版（各位置3問）は従来の選び方のままです。同じ問題でも正答の番号は約3分の2で変わるので、ページで注意を出しています。収録外の古い回の問題は、どれも最後の出題から10回以上空いていて次回の見込みが低いため、収録していません。方法の比較は `python3 tools/forecast_eval.py`、経緯は `docs/superpowers/specs/2026-12-20-houki-history-forecast-design.md` にあります。新しい回を追加したら、`data/themes.json` の `parts` を更新したあと `python3 tools/history.py` → `python3 tools/forecast.py` の順に実行してください（forecast.py が再出題グループ `similar` も作り直します。pdftotext が必要）。
 
 電気通信システムドリルにも「次回の予想問題」があります。システムは問題の位置ごとに分野が決まっていて、大半が過去問の同じ位置への再出題です（収録外の H27-1〜R3-1 まで調べると、R3-2 以降は毎回20問中14〜18問）。そこで、収録10回より古い回とも突き合わせ（`system/tools/history.py` → `system/data/history.json`）、「前回の出題から何回後か・これまで何回出たか」ごとの再出題率から位置ごとの候補問題を計算しています（`system/tools/forecast.py`）。試験回の一覧は直近10回のままで、収録外の古い回の問題のうち次回出る見込みが高いものだけを「出題傾向が高い問題」として `system/data/extra.json` に収録しています（すきま学習・予想問題に出ます）。
 
@@ -55,7 +55,9 @@
 index.html        アプリ本体（HTML・CSS・JavaScript を1ファイルに収録）
 data/exams.json   試験回の一覧・分野・次回試験日
 data/themes.json  頻出テーマの一覧、小問ごとのテーマ割り当て、再出題グループ（THEMES.md は確認用の一覧）
-tools/similar.py  再出題グループ（ほぼ同じ文面の過去問）を themes.json に書き込む
+tools/history.py  収録外の古い回と突き合わせて同じ問題のグループを作る（data/history.json）
+tools/forecast.py 本命の予想（data/forecast.json）と再出題グループ（themes.json の similar）を作る
+tools/forecast_eval.py  予想方法の比較検証
 data/r03-2.json … data/r08-1.json  各回の問題・正答・解説
 senro/            線路設備ドリル（index.html・data/・img/ の構成は上と同じ。img/ は問題の図）
 system/           電気通信システムドリル（構成は senro/ と同じ）

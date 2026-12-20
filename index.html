@@ -251,7 +251,7 @@ details.tier[open] > summary .tier-head::after { content: "− 閉じる"; }
 .prep .rbtn .t { font-weight: 700; font-size: 16px; }
 .prep .rbtn .go { margin-top: 2px; font-weight: 700; color: var(--omr); font-size: 13px; }
 /* 予想問題 */
-.evid { border: 1px solid var(--line); background: var(--card); border-radius: var(--r); padding: 12px 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.evid { border: 1px solid var(--line); background: var(--card); border-radius: var(--r); padding: 12px 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .evid div { display: flex; flex-direction: column; gap: 2px; }
 .evid b { font-family: var(--f-num); font-size: 20px; color: var(--omr); }
 .evid .cap { grid-column: 1 / -1; font-size: 12px; color: var(--muted); line-height: 1.6; }
@@ -269,6 +269,11 @@ details.tier[open] > summary .tier-head::after { content: "− 閉じる"; }
 .fc .pc { font-family: var(--f-num); font-size: 12px; text-align: right; }
 .fc .nm { overflow-wrap: anywhere; line-height: 1.45; }
 .fq { display: flex; flex-wrap: wrap; gap: 4px; }
+.fbest { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 2px 0 6px; }
+.callout { border-left: 3px solid var(--flag); background: var(--flag-soft); border-radius: 6px; padding: 8px 10px; color: var(--ink); }
+.fsub { font-size: 11px; color: var(--muted); margin-right: 2px; }
+.fbest .why { flex-basis: 100%; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.fbest .tag { font-size: 11px; font-weight: 700; color: var(--card); background: var(--omr); border-radius: 4px; padding: 1px 6px; }
 .qchip { font-size: 12px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
 .qchip.peak { border-color: var(--omr); }
 .qchip.ok { background: var(--ok-soft); border-color: var(--ok); }
@@ -332,6 +337,9 @@ async function loadData() {
     });
     (th.similar || []).forEach((g) => g.forEach((k) => { DB.family[k] = g; }));
   }
+  // 本命の予想（任意）：tools/forecast.py が作る。読めなければ従来の選び方に戻る
+  const fc = await fetch("data/forecast.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (fc && fc.units && fc.top) DB.fc = fc;
 }
 
 function indexExam(ex) {
@@ -489,7 +497,11 @@ function packIds(st, kind) {
       7割以上の回で出ているテーマは出題率のまま。
    2) 問題の選び方：候補テーマの過去問のうち、ほぼ同じ文面の再出題（data/themes.json の similar）は最新の版だけを残し、
       テーマ確率 × 再出題の間隔の重み（3〜6回前が多い）で並べ、位置ごとに上位3問。
-   3) 検証：過去の回について、それより前の回だけで同じ予想をして答え合わせする（fcBacktest）。 */
+   3) 検証：過去の回について、それより前の回だけで同じ予想をして答え合わせする（fcBacktest）。
+   本命（各位置1問）は data/forecast.json の top を使う（tools/forecast.py）。収録外の古い回（H27-1〜R3-1）まで含めた
+   22回で、同じ問題が「前回から何回後・これまで何回出たか」ごとの再出題率を出し、位置ごとに最も高い1問を選ぶ。
+   検証（R5-2〜R8-1）で、再出題の捕捉が従来の本命（上の 1)2) の各位置1位）より多かったため（58問中 25 対 15）。
+   拡大版（各位置3問）は従来どおり（再出題率の方式とはっきりした差がなかった）。 */
 const FC_LAGW = { 1: 0.1, 2: 0.4, 3: 1, 4: 0.9, 5: 0.9, 6: 0.9, 7: 0.6 };
 const FC_PER_SLOT = 3;
 const examOf = (k) => k.split(":")[0];
@@ -527,7 +539,13 @@ function forecast(T) {
       const w = t.p * (FC_LAGW[lag] ?? 0.4) * (slotOf(k) === slot ? 1.2 : 1);
       if (!cand[k] || cand[k].w < w) cand[k] = { key: k, w, lag, theme: t.id };
     }));
-    return { slot, themes, qs: Object.values(cand).sort((a, b) => b.w - a.w).slice(0, FC_PER_SLOT) };
+    const out = { slot, themes, qs: Object.values(cand).sort((a, b) => b.w - a.w).slice(0, FC_PER_SLOT) };
+    const bk = T === seq.length && DB.fc && DB.fc.top[slot];
+    if (bk && DB.partTheme[bk]) {
+      const [gap, count, p] = DB.fc.units[bk] || [];
+      out.best = { key: bk, lag: T - pos[examOf(bk)], gap, count, p, theme: DB.partTheme[bk] };
+    }
+    return out;
   });
 }
 let FCB = null;
@@ -552,12 +570,15 @@ function fcBacktest() {
     });
   }
   for (let T = Math.max(0, N - 2); T < N; T++) { const x = reusedIn(T); r.recentN += x.length; r.recent += x.filter((p) => p.length).length; }
+  r.topOld = r.top;
+  const b = DB.fc && DB.fc.backtest;
+  if (b && b.reuse === r.reuse && b.rounds === r.rounds) { r.top = b.top; r.fc = true; }
   return (FCB = r);
 }
 function fcKeys(kind) {
   const fc = forecast();
-  const list = kind === "top" ? fc.map((s) => s.qs[0]).filter(Boolean)
-    : kind.startsWith("slot:") ? (fc.find((s) => s.slot === kind.slice(5)) || { qs: [] }).qs
+  const list = kind === "top" ? fc.map((s) => s.best || s.qs[0]).filter(Boolean)
+    : kind.startsWith("slot:") ? (((x) => (x.best ? [x.best, ...x.qs] : x.qs))(fc.find((s) => s.slot === kind.slice(5)) || { qs: [] }))
     : fc.flatMap((s) => s.qs);
   return [...new Set(list.map((q) => q.key))];
 }
@@ -854,17 +875,20 @@ function renderForecast() {
     <header class="masthead" style="margin-top:10px">
       ${days !== null && days >= 0 ? `<div class="countdown"><span class="small">${esc(m.nextExam.label)}まで</span><span class="big">${days}</span><span class="small">日</span></div>` : ""}
       <div class="howto small">
-        <div>法規は「問1は事業法」「問3(1)は用語」のように、<b>小問の位置ごとに出るテーマがほぼ決まっています</b>。位置ごとの出題パターン（出題回数と前回からの空き）でテーマを予想し、その中から<b>過去問のほぼそのままの再出題が多い「3〜6回前」の問題</b>を優先して選びました。</div>
+        <div>法規は<b>小問の位置ごとに出るテーマがほぼ決まっています</b>（問1は事業法、問3(1)は用語など）。位置ごとに、次回のテーマと候補の過去問を予想しました。</div>
+        ${DB.fc ? `<div><b>本命</b>は位置ごとの1問。収録外の古い回も含めた過去${DB.fc.rounds}回で、同じ問題が「前回から何回後・これまで何回出たか」ごとに次の回に出た割合（再出題率）が最も高い問題です。<b>何度も出ている問題ほど、また出やすい</b>傾向があります。問題そのものの出やすさで選ぶので、位置の1位のテーマと違うテーマの問題が本命になることもあります（その場合はテーマ名を表示）。</div>` : ""}
+        <div class="callout"><b>正答の番号は覚えない</b>：同じ問題でも、約3分の2は正答の番号が変わっています（選択肢の入れ替えなど）。内容で覚えてください。</div>
         <div class="muted">予想は過去の傾向にもとづく目安です。外れる位置もあるので、頻出テーマと組み合わせて使ってください。</div>
       </div>
     </header>
 
     <section class="section"><div class="section-head"><h2>この予想の当たり具合</h2><span class="small muted">過去${bt.rounds}回で検証</span></div>
       <div class="evid">
-        <div><b>${pc(bt.t1, bt.slots)}%</b><span class="small">本命テーマが的中</span></div>
-        <div><b>${pc(bt.t2, bt.slots)}%</b><span class="small">2番手までに的中</span></div>
+        <div><b>${pc(bt.t1, bt.slots)}%</b><span class="small">1位のテーマが的中</span></div>
+        <div><b>${pc(bt.t2, bt.slots)}%</b><span class="small">2位までのテーマが的中</span></div>
+        ${bt.fc ? `<div><b>${bt.top}/${bt.reuse}</b><span class="small">再出題を本命で捕捉</span></div>` : ""}
         <div><b>${bt.wide}/${bt.reuse}</b><span class="small">再出題を拡大版で捕捉</span></div>
-        <div class="cap">${shortLabel(DB.exams[seq[4]].label)}〜${shortLabel(DB.exams[seq[seq.length - 1]].label)}の各回を、それより前の回だけを使って同じ方法で予想し、答え合わせした結果です。実際に過去問とほぼ同じ文面で出た${bt.reuse}問のうち、本命リスト（各位置1問）に${bt.top}問、拡大版（各位置${FC_PER_SLOT}問・1回平均${Math.round(bt.wideN / (bt.rounds || 1))}問）に${bt.wide}問が入っていました。直近2回は${bt.recentN}問中${bt.recent}問が再出題です。</div>
+        <div class="cap">${shortLabel(DB.exams[seq[4]].label)}〜${shortLabel(DB.exams[seq[seq.length - 1]].label)}の各回を、それより前の回だけを使って同じ方法で予想し、答え合わせした結果です。実際に過去問とほぼ同じ文面で出た${bt.reuse}問のうち、本命リスト（各位置1問）に${bt.top}問${bt.fc ? `（テーマと間隔の重みだけで選ぶ従来の本命なら${bt.topOld}問）` : ""}、拡大版（各位置${FC_PER_SLOT}問・1回平均${Math.round(bt.wideN / (bt.rounds || 1))}問）に${bt.wide}問が入っていました。直近2回は${bt.recentN}問中${bt.recent}問が再出題です。</div>
       </div></section>
 
     <section class="section"><div class="pack"><div class="t">予想問題をまとめて解く</div>
@@ -874,7 +898,7 @@ function renderForecast() {
       </div></div></section>
 
     <section class="section"><div class="section-head"><h2>位置ごとの予想</h2><span class="small muted">%は位置内でのテーマの出やすさ</span></div>
-      <div class="strip-key"><span class="qchip peak">R5-2 問1(5)・6回前</span>再出題が多い間隔（3〜6回前） <span class="qchip ok">正解済</span><span class="qchip ng">要復習</span></div>
+      <div class="strip-key">${DB.fc ? `<span class="fbest" style="margin:0"><span class="tag">本命</span></span>位置ごとの1問` : ""} <span class="qchip peak">R5-2 問1(5)・6回前</span>再出題が多い間隔（3〜6回前） <span class="qchip ok">正解済</span><span class="qchip ng">要復習</span></div>
       <nav class="tjump" aria-label="大問へ移動">${[...new Set(fc.map((x) => slotNums(x.slot)[0]))].map((q) => `<button data-act="qjump" data-q="${q}">問${q}</button>`).join("")}</nav>`;
   let cur = null;
   fc.forEach((s) => {
@@ -887,9 +911,10 @@ function renderForecast() {
     }
     const inProg = !!S.sessions[`review:fc:slot:${s.slot}`];
     h += `<div class="frow"><div class="fslot">${slotLabel(s.slot)}</div>
-      <button class="btn sm" data-act="rfc" data-kind="slot:${s.slot}">${inProg ? "続き" : "解く"}<span class="small muted"> ${s.qs.length}問</span></button>
+      <button class="btn sm" data-act="rfc" data-kind="slot:${s.slot}">${inProg ? "続き" : "解く"}<span class="small muted"> ${s.qs.length + (s.best && !s.qs.some((x) => x.key === s.best.key) ? 1 : 0)}問</span></button>
       <div class="fbody"><div class="fcand">${s.themes.slice(0, 3).map((t, i) => `<div class="fc${i ? "" : " top"}" style="--w:${Math.round(t.p * 100)}%"><span class="nm">${esc(tname[t.id].name)}</span><span class="pc">${Math.round(t.p * 100)}%</span></div>`).join("")}</div>
-        <div class="fq">${s.qs.map((x) => { const e = DB.exams[examOf(x.key)]; return `<span class="qchip ${x.lag >= 3 && x.lag <= 6 ? "peak" : ""} ${qstate(x.key)}" title="${esc(e.label)} ${slotLabel(slotOf(x.key))}：${esc(tname[x.theme].name)}">${shortLabel(e.label)} ${slotLabel(slotOf(x.key))}・${x.lag}回前</span>`; }).join("")}</div></div></div>`;
+        ${s.best ? (() => { const e = DB.exams[examOf(s.best.key)]; const other = s.themes[0] && s.themes[0].id !== s.best.theme; return `<div class="fbest"><span class="tag">本命</span><span class="qchip ${qstate(s.best.key)}" title="${esc(e.label)} ${slotLabel(slotOf(s.best.key))}：${esc(tname[s.best.theme].name)}">${shortLabel(e.label)} ${slotLabel(slotOf(s.best.key))}</span><span class="why">${s.best.gap}回前に出題・これまで${s.best.count}回出題・再出題率${Math.round(s.best.p * 100)}%${other ? `<br>テーマ：${esc(tname[s.best.theme].name)}` : ""}</span></div>`; })() : ""}
+        <div class="fq">${s.best ? `<span class="fsub">ほかの候補</span>` : ""}${s.qs.filter((x) => !s.best || x.key !== s.best.key).map((x) => { const e = DB.exams[examOf(x.key)]; return `<span class="qchip ${x.lag >= 3 && x.lag <= 6 ? "peak" : ""} ${qstate(x.key)}" title="${esc(e.label)} ${slotLabel(slotOf(x.key))}：${esc(tname[x.theme].name)}">${shortLabel(e.label)} ${slotLabel(slotOf(x.key))}・${x.lag}回前</span>`; }).join("")}</div></div></div>`;
   });
   if (cur !== null) h += `</div>`;
   h += `</section>`;
