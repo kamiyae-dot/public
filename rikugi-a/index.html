@@ -292,6 +292,29 @@ details.fold[open] > summary::before { transform: rotate(90deg); }
 .tier-head h3 { font-size: 15px; }
 .trow { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .trow:last-child { border-bottom: 0; }
+/* 要点カード */
+details.note { border: 1px solid var(--line); border-left: 4px solid var(--omr); border-radius: var(--r); background: var(--card); padding: 4px 14px 10px; margin-top: 12px; }
+details.note summary { cursor: pointer; font-weight: 700; padding: 10px 22px 8px 0; line-height: 1.5; list-style: none; position: relative; }
+details.note summary::-webkit-details-marker { display: none; }
+details.note summary::after { content: "開く"; position: absolute; right: 0; top: 9px; font-size: 12px; font-weight: 400; color: var(--muted); width: 26px; text-align: right; }
+details.note[open] summary::after { content: "閉じる"; width: 40px; }
+details.note summary { padding-right: 48px; }
+details.note .nchip { display: inline-block; font-size: 12px; background: var(--omr); color: var(--on-omr); border-radius: 4px; padding: 1px 6px; margin-right: 8px; vertical-align: 1px; }
+details.note ul.pts { margin: 4px 0 10px; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; line-height: 1.65; overflow-wrap: anywhere; }
+details.note ul.pts li::marker { color: var(--omr); }
+details.note .traps { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+details.note .traps .th { font-weight: 700; font-size: 13px; }
+details.note .trap { border-radius: 8px; overflow: hidden; border: 1px solid var(--line); line-height: 1.6; overflow-wrap: anywhere; }
+details.note .trap > div { display: flex; gap: 8px; padding: 6px 10px; align-items: baseline; }
+details.note .trap .w { background: var(--ng-soft); }
+details.note .trap .r { background: var(--ok-soft); font-weight: 700; }
+details.note .trap .lb { flex: none; font-size: 12px; font-weight: 700; border-radius: 4px; padding: 0 5px; color: var(--card); }
+details.note .trap .w .lb { background: var(--ng); }
+details.note .trap .r .lb { background: var(--ok); }
+details.note .ntag { font-size: 12px; font-weight: 400; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-left: 6px; color: var(--muted); white-space: nowrap; }
+details.note .pts sub, details.note .pts sup, details.note .trap sub, details.note .trap sup { font-size: .72em; line-height: 0; font-weight: 400; }
+.notes-list { display: flex; flex-direction: column; } .nfoot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px dashed var(--line); padding-top: 10px; }
+.tnote { padding: 0 0 10px; }
 .trow .main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .trow .nm { font-weight: 700; line-height: 1.45; }
 .trow .side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
@@ -436,6 +459,28 @@ async function loadData() {
   // 出題予想（任意）：tools/forecast.py が生成
   const fc = await fetch("data/forecast.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (fc && fc.parts) DB.fc = fc;
+  // テーマの要点カード（任意）：src/notes.txt を tools/check_notes.py で検査して作る
+  const nt = await fetch("data/notes.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (nt && nt.themes && Array.isArray(nt.order)) DB.notes = nt;
+}
+/* 要点カード */
+const hasNote = (t) => !!(t && DB.notes && DB.notes.themes[t]);
+const noteIds = (t) => DB.order.filter((id) => DB.items[id].theme === t);
+const richN = (t) => rich(t.replace(/([はで相足力→＝、。]|^)－/g, "$1－\u2060")); // 負の符号が数字と離れて改行されないように
+function noteHTML(t, open, solve) {
+  if (!hasNote(t)) return "";
+  const c = DB.notes.themes[t], ids = noteIds(t), tag = (x) => (x.note ? `<span class="ntag">補足</span>` : "");
+  return `<details class="note" ${open ? "open" : ""}><summary><span class="nchip">要点</span>${esc(DB.themes.find((x) => x.id === t)?.name || "")}</summary>
+    <ul class="pts">${c.points.map((p) => `<li>${richN(p.t)}${tag(p)}</li>`).join("")}</ul>
+    <div class="traps"><div class="th">ひっかけに注意</div>${c.traps.map((x) => `<div class="trap"><div class="w"><span class="lb">誤</span><span>${richN(x.wrong)}</span></div><div class="r"><span class="lb">正</span><span>${richN(x.right)}</span></div></div>`).join("")}</div>
+    ${solve ? `<div class="nfoot"><button class="btn sm primary" data-act="rtheme" data-theme="${t}">${S.sessions[`review:theme:${t}`] ? "続きから解く" : "このテーマを解く"}（${ids.length}解答）</button><span class="small muted">習熟 ${ids.filter(isMastered).length}/${ids.length}</span></div>` : ""}</details>`;
+}
+function goNotes() { Object.assign(View, { name: "notes", key: null, sel: null, nav: false, confirm: null }); render(); window.scrollTo(0, 0); }
+function renderNotes() {
+  if (!DB.notes) return goHome();
+  $app.innerHTML = `<div class="tbar"><button class="btn sm ghost" data-act="home">← ホーム</button><h1>要点カード</h1></div>
+    <div class="howto small" style="margin-top:10px">答えの丸暗記では取りにくい、数字や聞き方が変わる問題の多いテーマを${DB.notes.order.length}枚にまとめました。効果が大きいと見込んだ順です。過去の試験で確かめると、類題と初見の問題の約半分がこの選び方のテーマから出ていました（回によって14〜73%）。読んだら、そのテーマの問題で確かめてください。</div>
+    <section class="section notes-list">${DB.notes.order.map((t) => noteHTML(t, false, true)).join("")}</section>`;
 }
 const partKey = (I) => `${I.examId}:${I.q.no}-${I.p.no}`;
 function fcOf(id) { const I = DB.items[id]; return (DB.fc && I && DB.fc.parts[partKey(I)]) || null; }
@@ -649,7 +694,7 @@ function startReview(type, param) {
     if (type === "theme") { const t = st.find((x) => x.id === param); if (t) { ids = t.ids.slice(); title = `頻出テーマ：${t.name}`; } }
     else { ids = packIds(st, param); title = param === "every" ? "直前パック：◎ほぼ毎回のテーマ" : "直前パック：◎＋△の未着手・間違えた問題"; }
     if (!ids.length) return;
-    newSession(key, "review", title, ids, { origin: "themes" });
+    newSession(key, "review", title, ids, { origin: View.name === "notes" ? "notes" : "themes" });
     return openRunner(key);
   }
   else if (type === "fc") {
@@ -680,10 +725,11 @@ function render() {
   else if (View.name === "run") renderRunner();
   else if (View.name === "result") renderResult();
   else if (View.name === "themes") renderThemes();
+  else if (View.name === "notes") renderNotes();
   else if (View.name === "forecast") renderForecast();
 }
 function goThemes() { Object.assign(View, { name: "themes", key: null, sel: null, nav: false, confirm: null }); render(); window.scrollTo(0, 0); }
-const goOrigin = (o) => (o === "themes" && DB.themes.length ? goThemes() : o === "forecast" && fcSlots().length ? goForecast() : goHome());
+const goOrigin = (o) => (o === "notes" && DB.notes ? goNotes() : o === "themes" && DB.themes.length ? goThemes() : o === "forecast" && fcSlots().length ? goForecast() : goHome());
 function goHome() {
   Object.assign(View, { name: "home", key: null, sel: null, nav: false, confirm: null });
   render(); window.scrollTo(0, 0);
@@ -826,6 +872,7 @@ function todayHTML() {
     const st = themeStats(), cnt = (id) => st.filter((t) => t.tier === id).length;
     h += `<div class="foot-row"><button class="btn link" style="flex:1" data-act="themes">直前期に：頻出テーマ一覧（◎${cnt("every")}・△${cnt("due")}）</button></div>`;
   }
+  if (DB.notes) h += `<div class="foot-row"><button class="btn link" style="flex:1" data-act="notes">要点カード（類題・初見の問題に効く${DB.notes.order.length}テーマ）</button></div>`;
   if (fcSlots().length) h += `<div class="foot-row"><button class="btn link" style="flex:1" data-act="forecast">次回の予想問題（25問中 約${Math.round(DB.fc.expectedRepeats || 0)}問が過去問の再出題になる見込み）</button></div>`;
   return h + `</div></section>`;
 }
@@ -889,7 +936,8 @@ function renderThemes() {
       h += `<div class="trow"><span class="tmark ${t.tier}">${tr.mark}</span>
         <div class="main"><div class="nm">${esc(t.name)}</div><div class="small muted">${evidence(t)}・${esc(DB.topics[t.topic] || "")}</div><div class="small">習熟 <b class="num">${t.ids.filter(isMastered).length}</b>/${t.ids.length}${DB.fc ? `・予想度3 <span class="num">${t.ids.filter((x) => fcOf(x)?.star === 3).length}</span>` : ""}</div>${stripHTML(t, seq)}</div>
         <div class="side"><span class="rate">${t.n ? `<span class="bar ${rate(t) >= 60 ? "ok" : ""}"><i style="width:${rate(t)}%"></i></span>${rate(t)}%` : "未着手"}</span>
-          <button class="btn sm" data-act="rtheme" data-theme="${t.id}">${inProg ? "続き" : "解く"}<span class="small muted"> ${t.ids.length}</span></button></div></div>`;
+          <button class="btn sm" data-act="rtheme" data-theme="${t.id}">${inProg ? "続き" : "解く"}<span class="small muted"> ${t.ids.length}</span></button>
+          ${hasNote(t.id) ? `<button class="btn sm ghost" data-act="tnote" data-theme="${t.id}" aria-expanded="${View.tnote === t.id}">要点</button>` : ""}</div></div>${View.tnote === t.id ? `<div class="tnote">${noteHTML(t.id, true)}</div>` : ""}`;
     });
     h += `</div>`;
   });
@@ -1043,7 +1091,7 @@ function renderRunner() {
       <div class="verdict">${ok ? "正解" : "不正解"}　<span class="small" style="color:var(--ink);font-weight:400">正答 ${CIRC[I.answer - 1]} ${visLen(I.options[I.answer - 1]) > 24 || cols ? "" : rich(I.options[I.answer - 1])}${ok ? "" : `／あなたの解答 ${CIRC[s.answers[id] - 1]}`}</span></div>
       <div class="exp">${expHTML(I.it.exp)}</div>
       ${st ? `<div class="small muted">この問題の通算：${st.c} / ${st.n} 正解　${isMastered(id) ? `<span class="mastered">習熟（2回続けて正解）</span>` : ok ? "あと1回続けて正解で習熟" : ""}</div>` : ""}
-    </div>`;
+    </div>${noteHTML(I.theme, !ok)}`;
   }
   h += `</div>`;
 
@@ -1240,6 +1288,8 @@ $app.addEventListener("click", (ev) => {
     case "rflag": return startReview("flag");
     case "rtopic": return startReview("topic", t.dataset.topic);
     case "themes": return goThemes();
+    case "notes": return goNotes();
+    case "tnote": View.tnote = View.tnote === t.dataset.theme ? null : t.dataset.theme; return render();
     case "forecast": return goForecast();
     case "rfc": return startReview("fc", t.dataset.kind);
     case "tfilter": View.tfilter = t.dataset.f; return render();
