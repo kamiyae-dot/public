@@ -64,19 +64,35 @@ const asFile = (o) => ({ name: "backup.json", mimeType: "application/json", buff
     if (res.out.length || p.errs.length) console.log(res.out.length, res.out.slice(0, 25), p.errs);
   };
 
+  const N = JSON.parse(fs.readFileSync(path.join(__dirname, "../../data/notes.json")));
+  const notes = async (w) => {
+    const p = await open(w); await p.click('[data-act="notes"]');
+    const r = await p.evaluate(() => { document.querySelectorAll("details.note").forEach((d) => (d.open = true)); const D = document.documentElement;
+      return { n: document.querySelectorAll("details.note").length, li: document.querySelectorAll(".pts li").length, tr: document.querySelectorAll(".trap").length, over: D.scrollWidth - D.clientWidth, cut: [...document.querySelectorAll(".pts li,.trap span")].filter((e) => e.getBoundingClientRect().right > innerWidth - 8).length, bad: ($app.textContent.match(/.{0,9}(frac<|[_^√]<|undefined|NaN).{0,9}/) || [])[0], small: [...document.querySelectorAll(".notes-list *")].filter((e) => !/^(SUB|SUP)$/.test(e.tagName) && parseFloat(getComputedStyle(e).fontSize) < 12).length }; });
+    const T = Object.values(N.themes), sum = (k) => T.reduce((a, c) => a + c[k].length, 0);
+    ok(r.n === T.length && r.li === sum("points") && r.tr === sum("traps") && r.over <= 0 && !r.cut && !r.bad && !r.small && !p.errs.length, `幅${w}：要点カード${r.n}枚を表示 ` + (r.over > 0 || r.cut || r.bad || r.small || p.errs.length ? JSON.stringify([r, p.errs]) : ""));
+    if (w !== 390) return p.context().close();
+    await p.click('[data-act="rtheme"]'); const t = await p.evaluate(() => { const s = S.sessions[View.key], I = DB.items[s.ids[0]]; return [I.theme, I.answer, I.options.length]; });
+    ok(t[0] === N.order[0], "カードからテーマの問題へ");
+    await p.evaluate(() => { const s = S.sessions[View.key], id = s.ids[0], I = DB.items[id]; s.answers[id] = I.answer % I.options.length + 1; s.checked[id] = 1; render(); });
+    ok(!!(await p.$("details.note[open]")), "間違えると要点が開く");
+    await p.evaluate(() => { const s = S.sessions[View.key], id = s.ids[0]; s.answers[id] = DB.items[id].answer; render(); });
+    ok(!!(await p.$("details.note:not([open])")), "正解なら閉じたまま"); await p.click('[data-act="pause"]'); ok(!!(await p.$(".notes-list")), "中断で要点カードへ戻る");
+  };
   const misc = async () => {
     const p = await open();
     await p.click('[data-act="quick"][data-n="5"]'); ok((await p.$$(".choice")).length >= 2, "すきま学習が始まる");
     await p.click('[data-act="src"]'); ok(!!(await p.$(".srcfig img")), "原本を見る");
     const iw = () => p.evaluate(() => document.querySelector(".srcfig img").clientWidth), w1 = await iw(); await p.click(".srcfig"); const w2 = await iw(); await p.focus(".srcfig"); await p.keyboard.press("Enter");
     ok(w1 > 900 && w2 < 390 && (await iw()) === w1, `原本はスマホで読める大きさで開き、タップで全体表示（${w1}→${w2}px）`); await p.click('[data-act="pause"]');
-    await p.click('[data-act="themes"]'); ok((await p.$$(".trow")).length === 97, "テーマ97件"); await p.click('[data-act="home"]');
+    await p.click('[data-act="themes"]'); ok((await p.$$(".trow")).length === 97, "テーマ97件");
+    ok((await p.$$('[data-act="tnote"]')).length === N.order.length, "テーマ一覧の要点ボタン"); await p.click('[data-act="tnote"]'); ok(!!(await p.$(".tnote details[open]")), "一覧で要点を開く"); await p.click('[data-act="home"]');
     await p.click('[data-act="forecast"]'); await p.click('[data-kind="top"]'); ok(/\/ 45/.test(await p.textContent(".runbar")), "予想 上位25問＝45解答"); await p.click('[data-act="pause"]');
     await p.click('[data-kind="slot:mea"]'); ok(/予想問題：測定/.test(await p.textContent(".runbar")) && !p.errs.length, "分野ごとの予想");
     const e = await (await b.newContext()).newPage(); await e.clock.setFixedTime(new Date("2027-01-21T00:00:01+09:00"));
     await e.route(/googleapis|gstatic/, (r) => r.abort()); await e.goto(U); await e.waitForTimeout(400); ok(/公開は終了/.test(await e.textContent("#app")), "公開期限後は表示しない");
   };
 
-  await Promise.all([exam(false), exam(true), sweep(360), sweep(1100), misc()]);
+  await Promise.all([exam(false), exam(true), sweep(360), sweep(1100), misc(), notes(320), notes(390), notes(1100)]);
   await b.close(); console.log(bad ? `失敗 ${bad}件` : "すべてOK"); process.exit(bad ? 1 : 0);
 })();
