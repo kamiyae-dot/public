@@ -67,7 +67,9 @@ const asFile = (o) => ({ name: "backup.json", mimeType: "application/json", buff
   const misc = async () => {
     const p = await open();
     await p.click('[data-act="quick"][data-n="5"]'); ok((await p.$$(".choice")).length >= 2, "すきま学習が始まる");
-    await p.click('[data-act="src"]'); ok(!!(await p.$(".srcfig img")), "原本を見る"); await p.click('[data-act="pause"]');
+    await p.click('[data-act="src"]'); ok(!!(await p.$(".srcfig img")), "原本を見る");
+    const iw = () => p.evaluate(() => document.querySelector(".srcfig img").clientWidth), w1 = await iw(); await p.click(".srcfig"); const w2 = await iw(); await p.focus(".srcfig"); await p.keyboard.press("Enter");
+    ok(w1 > 900 && w2 < 390 && (await iw()) === w1, `原本はスマホで読める大きさで開き、タップで全体表示（${w1}→${w2}px）`); await p.click('[data-act="pause"]');
     await p.click('[data-act="themes"]'); ok((await p.$$(".trow")).length === 97, "テーマ97件"); await p.click('[data-act="home"]');
     await p.click('[data-act="forecast"]'); await p.click('[data-kind="top"]'); ok(/\/ 45/.test(await p.textContent(".runbar")), "予想 上位25問＝45解答"); await p.click('[data-act="pause"]');
     await p.click('[data-kind="slot:mea"]'); ok(/予想問題：測定/.test(await p.textContent(".runbar")) && !p.errs.length, "分野ごとの予想");

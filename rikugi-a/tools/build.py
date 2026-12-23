@@ -87,6 +87,7 @@ def build(k, W, done, warn):
         text = re.sub(r"\n(\(\d\)(?:と同様|式|の|で|に|より|から))", r"\1", text)
         text = re.sub(r"([①-⑥])(?=\(\d\))", r"\1\n", text)
         text = re.sub(r"。\((\d)\)(?![と式の])", r"。\n(\1) ", text)
+        text = text.replace("e^<－jωt>s", "e^<－jωt_<s>>").replace("log10{", "log_<10>{")   # PDFで段がずれる添字
         text = re.sub(r"[ 　]+(?=\n|$)", "", re.sub(r"(?m)^(\(\d+\))\s*", r"\1 ", text))
         if q[0] == "A" and not re.search(r"\{[A-E]\}", text): opts = [o.replace("｜", "，　") for o in opts]
         nf = len(m["figs"])
