@@ -45,14 +45,16 @@ jobs:
       - name: Remove exam data of rikugi-a
         if: steps.chk.outputs.go == '1'
         run: |
-          .github/scripts/close_rikugi_a.sh
-          .github/scripts/rebuild_pages.sh rikugi-a/data/exams.json
+          cp .github/scripts/*.sh "$RUNNER_TEMP/"   # 実行中にブランチが切り替わっても使えるように控える
+          "$RUNNER_TEMP/close_rikugi_a.sh"
+          "$RUNNER_TEMP/rebuild_pages.sh" rikugi-a/data/exams.json
 
       - name: Rehearsal (manual run before the deadline)
         if: steps.chk.outputs.go != '1' && github.event_name == 'workflow_dispatch'
         run: |
-          .github/scripts/close_rikugi_a.sh --dry-run
-          .github/scripts/rebuild_pages.sh
+          cp .github/scripts/*.sh "$RUNNER_TEMP/"   # 実行中にブランチが切り替わっても使えるように控える
+          "$RUNNER_TEMP/close_rikugi_a.sh" --dry-run
+          "$RUNNER_TEMP/rebuild_pages.sh"
 
   expire:
     needs: rikugi-a
