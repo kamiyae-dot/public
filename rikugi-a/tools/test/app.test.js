@@ -73,7 +73,7 @@ const asFile = (o) => ({ name: "backup.json", mimeType: "application/json", buff
     await p.click('[data-act="themes"]'); ok((await p.$$(".trow")).length === 97, "テーマ97件"); await p.click('[data-act="home"]');
     await p.click('[data-act="forecast"]'); await p.click('[data-kind="top"]'); ok(/\/ 45/.test(await p.textContent(".runbar")), "予想 上位25問＝45解答"); await p.click('[data-act="pause"]');
     await p.click('[data-kind="slot:mea"]'); ok(/予想問題：測定/.test(await p.textContent(".runbar")) && !p.errs.length, "分野ごとの予想");
-    const e = await (await b.newContext()).newPage(); await e.clock.setFixedTime(new Date("2027-02-01T00:00:01+09:00"));
+    const e = await (await b.newContext()).newPage(); await e.clock.setFixedTime(new Date("2027-01-21T00:00:01+09:00"));
     await e.route(/googleapis|gstatic/, (r) => r.abort()); await e.goto(U); await e.waitForTimeout(400); ok(/公開は終了/.test(await e.textContent("#app")), "公開期限後は表示しない");
   };
 

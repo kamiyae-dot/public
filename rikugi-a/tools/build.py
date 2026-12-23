@@ -37,6 +37,7 @@ _SUB = "fc fm fd fu fp fS fs fO fo f0 fi fIF fSP fref fz fH fL fN fSTD t0 t1 t2 
 _SUBR = re.compile(r"(?<![A-Za-z_])(?<!_<)(?<!\^<)(" + "|".join(sorted(map(re.escape, _SUB), key=len, reverse=True)) + r")(?![A-Za-z0-9>])")
 def tidy(t):
     t = re.sub(r"(?<![A-Za-z_])(ωc|fc|fm|ma)(?=[tA](?![A-Za-z]))", lambda m: f"{m[1][0]}_<{m[1][1:]}>", t)
+    t = t.replace("( f_<", "(f_<").replace("(f )", "(f)")   # PDFの字間の空き
     t = _SUBR.sub(lambda m: f"Tr_<{m[1][2:]}>" if m[1][:2] == "Tr" else f"{m[1][0]}_<{m[1][1:]}>", t)
     t = re.sub(r"(\[\[.*?\]\]|[_^]<[^<>]*>)|( ?)([=+])( ?)", lambda m: m[1] or {"=": "＝", "+": "＋"}[m[3]], t)
     return t

@@ -1,24 +1,62 @@
-# 公開終了：試験日の翌日（2027-02-01 0:00 JST）に問題データを削除する（法規ドリル・線路設備ドリル・電気通信システムドリル・伝送交換設備ドリル・無線工学Aドリルとも）。
-# main ブランチを「公開終了」ページだけの新しい履歴に置き換える（過去のコミットも main から外れる）。
-# main 以外のブランチ（作業用ブランチ）も削除する（問題データが残らないように）。
-# 期限前に動いても何もしない（12/25・1/10 の実行だけは下記の延命コミットを行う）。すでに削除済みなら何もしない。
-# 延命：GitHub は公開リポジトリで 60 日間動きがないと定期実行を自動停止するため、
-#       12/25 と 1/10 に小さなコミット（.github/keepalive.txt）を入れて 2/1 の実行を確実にする。
+# 公開終了の自動処理
+# ■ 2027-01-21 0:00 JST … 無線工学Aドリル（試験 1/20）の問題データを、main と全ブランチの履歴から削除する（.github/scripts/close_rikugi_a.sh）。
+#     ほかのドリルはそのまま。作り方（画面・ツール）は knowhow/rikugi-a/ に残す。
+# ■ 2027-02-01 0:00 JST … ほかの4ドリル（法規・線路設備・電気通信システム・伝送交換設備。試験 1/31）の問題データを削除する。
+#     main を「公開終了」ページと knowhow/（作り方の控え）だけの新しい履歴に置き換え、main 以外のブランチも削除する。
+# 期限前に動いても何もしない（手動実行のときは無線工学Aの削除の予行と Pages の作り直しだけを行う）。すでに削除済みなら何もしない。
+# 削除のあとは Pages を作り直し、公開ページからデータが消えたことを確かめる。消えていなければ失敗になり、GitHub からメールが届く。
+# 延命：GitHub は公開リポジトリで 60 日間動きがないと定期実行を自動停止するため、12/25 と 1/10 に小さなコミット（.github/keepalive.txt）を入れる。
+# 残るもの：プルリクエストの画面（refs/pull/*）は GitHub の仕様でここからは消せない。完全に見えなくするには、2/1 以降にリポジトリを非公開にするか削除する。
 name: expire-publication
 
 on:
   schedule:
-    - cron: "0 15 31 1 *"   # 1/31 15:00 UTC = 2/1 0:00 JST
-    - cron: "0 */6 1-7 2 *" # 取りこぼし対策：2/1〜2/7 に6時間ごと
-    - cron: "17 3 25 12 *"  # 延命コミット：12/25
-    - cron: "17 3 10 1 *"   # 延命コミット：1/10
+    - cron: "0 15 20 1 *"      # 1/20 15:00 UTC = 1/21 0:00 JST（無線工学A）
+    - cron: "20 */6 21-27 1 *" # 取りこぼし対策：1/21〜1/27 に6時間ごと
+    - cron: "0 15 31 1 *"      # 1/31 15:00 UTC = 2/1 0:00 JST（ほかの4ドリル）
+    - cron: "0 */6 1-7 2 *"    # 取りこぼし対策：2/1〜2/7 に6時間ごと
+    - cron: "17 3 25 12 *"     # 延命コミット：12/25
+    - cron: "17 3 10 1 *"      # 延命コミット：1/10
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
+
+concurrency:
+  group: expire-publication
+
+env:
+  GH_TOKEN: ${{ github.token }}
 
 jobs:
+  rikugi-a:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check deadline (2027-01-21 0:00 JST)
+        id: chk
+        run: |
+          if [ "$(date -u +%s)" -ge "$(date -u -d '2027-01-20T15:00:00Z' +%s)" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "期限前のため削除しません"; fi
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Remove exam data of rikugi-a
+        if: steps.chk.outputs.go == '1'
+        run: |
+          .github/scripts/close_rikugi_a.sh
+          .github/scripts/rebuild_pages.sh rikugi-a/data/exams.json
+
+      - name: Rehearsal (manual run before the deadline)
+        if: steps.chk.outputs.go != '1' && github.event_name == 'workflow_dispatch'
+        run: |
+          .github/scripts/close_rikugi_a.sh --dry-run
+          .github/scripts/rebuild_pages.sh
+
   expire:
+    needs: rikugi-a
+    if: ${{ !cancelled() }}   # 上の処理が失敗しても 2/1 の削除は行う
     runs-on: ubuntu-latest
     steps:
       - name: Check deadline
@@ -29,15 +67,17 @@ jobs:
           if [ "$now" -ge "$exp" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "期限前のため何もしません"; fi
 
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Keep scheduled runs alive (before the deadline only)
-        if: steps.chk.outputs.go != '1' && github.event_name == 'schedule'
+        if: steps.chk.outputs.go != '1' && (github.event.schedule == '17 3 25 12 *' || github.event.schedule == '17 3 10 1 *')
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           date -u +%Y-%m-%dT%H:%M:%SZ > .github/keepalive.txt
           git add .github/keepalive.txt
-          git commit -q -m "定期実行の延命（公開終了処理を 2/1 に確実に動かすため）"
+          git commit -q -m "定期実行の延命（公開終了処理を期限どおりに動かすため）"
           git push origin HEAD:main
 
       - name: Replace main with a closed page
@@ -46,9 +86,13 @@ jobs:
           if [ ! -d data ]; then echo "削除済みです"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 作り方の控え（問題文を含まないもの：画面・ツール・設計メモ）を knowhow/ に集める
+          keep() { mkdir -p "knowhow/$2"; cp "$1/index.html" "knowhow/$2/app.html"; git ls-files "$1/tools" | grep -v __pycache__ | while read -r f; do t="knowhow/$2/tools/${f#*tools/}"; mkdir -p "$(dirname "$t")"; cp "$f" "$t"; done; }
+          keep . houki; keep senro senro; keep system system; keep denso denso; if [ -d rikugi-a/tools ]; then keep rikugi-a rikugi-a; fi
+          cp -r docs knowhow/docs; cp README.md knowhow/drills-notes.md
           git checkout --orphan closed
           git rm -rq --cached .
-          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name knowhow -exec rm -rf {} +
           cat > index.html <<'EOF'
           <!doctype html>
           <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -88,7 +132,7 @@ jobs:
           <body style="font-family:sans-serif;max-width:640px;margin:40px auto;padding:0 16px">
           <h1>無線工学Aドリル</h1><p>このドリルの公開は終了しました。</p></body></html>
           EOF
-          printf '# 法規ドリル・線路設備ドリル・電気通信システムドリル・伝送交換設備ドリル・無線工学Aドリル\n\n公開は終了しました。\n' > README.md
+          printf '# 法規ドリル・線路設備ドリル・電気通信システムドリル・伝送交換設備ドリル・無線工学Aドリル\n\n公開は終了しました。作り方の控えは knowhow/ にあります。\n' > README.md
           git add -A
           git commit -q -m "公開終了：問題データを削除"
           git push -f origin closed:main
@@ -100,3 +144,7 @@ jobs:
           for b in $(git for-each-ref --format='%(refname:lstrip=3)' refs/remotes/origin/ | grep -vx -e main -e HEAD); do
             echo "削除: $b"; git push origin --delete "$b"
           done
+
+      - name: Rebuild Pages and confirm the data is gone
+        if: steps.chk.outputs.go == '1'
+        run: .github/scripts/rebuild_pages.sh data/exams.json
