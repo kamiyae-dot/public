@@ -292,6 +292,32 @@ details.note .nfoot { border-top: 1px dashed var(--line); padding-top: 8px; line
 .today .frow .fm { display: flex; align-items: center; gap: 8px; }
 .today .frow .fm .bar { flex: 1; max-width: 120px; }
 .today .rep { line-height: 1.6; }
+.today .fh { font-weight: 700; }
+.today .fcfold { margin: -8px 0; } .today .fcfold > summary { flex-wrap: wrap; }
+.today .fcfold[open] { margin-bottom: 0; }
+.today .due { background: var(--omr-soft); border-radius: 12px; padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px; align-items: center; }
+.today .due.none { grid-template-columns: minmax(0, 1fr); gap: 2px; background: var(--ok-soft); }
+.today .due .btn.lg { padding: 9px 18px; min-height: 52px; }
+.today .due .small b { color: var(--omr); font-size: 16px; }
+.today .frow2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.today .frow2 .fm { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.today .frow2 .bar { flex: 1; max-width: 160px; }
+.shuf { margin-bottom: -6px; } .shuf + .choices { margin-top: 0; }
+/* 言い換えひっかけ */
+.ox { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.oxb { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); font-weight: 700; }
+.oxb b { font-size: 28px; line-height: 1; } .oxb.ok b { color: var(--ok); } .oxb.ng b { color: var(--ng); }
+.oxb:hover:not(:disabled) { border-color: var(--ink); } .oxb:disabled { cursor: default; }
+.oxb.right { border-color: var(--ok); background: var(--ok-soft); } .oxb.wrong { border-color: var(--ng); background: var(--ng-soft); } .oxb.dim { opacity: .55; }
+.cmp { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.cmp .ch { font-weight: 700; padding: 10px 14px 6px; }
+.cmp .c { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.cmp p { margin: 0; overflow-wrap: anywhere; }
+.cmp .lb { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--card); margin-top: 1px; }
+.cmp .ng .lb { background: var(--ng); } .cmp .ok .lb { background: var(--ok); }
+.cmp mark { color: inherit; font-weight: 700; border-radius: 3px; padding: 0 2px; }
+.cmp .ng mark { background: var(--ng-soft); box-shadow: inset 0 -2px var(--ng); } .cmp .ok mark { background: var(--ok-soft); box-shadow: inset 0 -2px var(--ok); }
+@media (max-width: 420px) { .today .due { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 520px) { .pack-btns { grid-template-columns: minmax(0, 1fr); } }
 .tier-head { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; padding: 8px 0 4px; border-bottom: 1px solid var(--ink); }
 .tier-head h3 { font-size: 15px; }
@@ -346,7 +372,7 @@ function fmtDate(ts) { const d = new Date(ts); return `${d.getMonth() + 1}/${d.g
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
 /* ---------- data ---------- */
-const DB = { manifest: null, exams: {}, items: {}, order: [], topics: {}, themes: [], partTheme: {}, fc: null, notes: null };
+const DB = { manifest: null, exams: {}, items: {}, order: [], topics: {}, themes: [], partTheme: {}, fc: null, notes: null, pairs: [] };
 
 async function loadData() {
   const res = await fetch("data/exams.json", { cache: "no-cache" });
@@ -367,6 +393,9 @@ async function loadData() {
   // テーマの要点カード（任意）：tools/notes_src.py の材料から書き、tools/check_notes.py で検査
   const nt = await fetch("data/notes.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (nt && nt.themes && Array.isArray(nt.order)) DB.notes = nt;
+  // 言い換えひっかけ（任意）：tools/pairs.py が生成
+  const pr = await fetch("data/pairs.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (pr && Array.isArray(pr.pairs)) DB.pairs = pr.pairs.filter((x) => pairItem(x.ng.part) && pairItem(x.ok.part));
 }
 const partKey = (I) => `${I.examId}:${I.q.no}-${I.p.no}`;
 function fcOf(id) { const I = DB.items[id]; return (DB.fc && I && DB.fc.parts[partKey(I)]) || null; }
@@ -392,7 +421,7 @@ function indexExam(ex) {
 }
 
 /* ---------- store (this browser only) ---------- */
-const blank = () => ({ v: 1, updatedAt: 0, stats: {}, flags: {}, sessions: {}, history: {} });
+const blank = () => ({ v: 1, updatedAt: 0, stats: {}, flags: {}, sessions: {}, history: {}, pairs: {} });
 let S = blank();
 const META_KEY = STORE_KEY + ":meta"; // { backupAt, storageOk }
 let META = { backupAt: 0 };
@@ -453,13 +482,147 @@ function storageNote() {
 }
 
 /* ---------- stats helpers ---------- */
-function record(id, correct) {
-  const st = S.stats[id] || { n: 0, c: 0 };
+function record(id, correct) { S.stats[id] = grade(S.stats[id] || { n: 0, c: 0 }, correct); }
+function grade(st, correct) {
+  const lv = lvOf(st), due = isDue(st), now = Date.now();
   st.n += 1; if (correct) st.c += 1;
+  // 段階が進むのは、復習の日が来てから正解したときだけ（同じ日に何度解いても次の復習は延びない）
+  if (!correct) { st.lv = 0; st.rev = now; }
+  else if (!lv || due) { st.lv = Math.min(lv + 1, 3); st.rev = now; }
+  else { st.rev = revOf(st); st.lv = lv; }
   st.streak = correct ? streakOf(st) + 1 : 0;
-  st.last = correct ? 1 : 0; st.at = Date.now();
-  S.stats[id] = st;
+  st.last = correct ? 1 : 0; st.at = now;
+  return st;
 }
+/* 忘れた頃の復習：間違えたら翌日、正解したら 3日後 → 7日後 → 14日後（以後14日ごと）。
+   lv = 段階（0=間違えた、1〜3）、rev = その段階になった時刻。無い古い記録は「最後に解いた日に1回正解」とみなす */
+const REVIEW_GAP = [1, 3, 7, 14], DUE_MAX = 20;
+const dayNo = (ts) => Math.floor((ts - new Date(ts).getTimezoneOffset() * 60000) / 86400000);
+const lvOf = (st) => (st.lv ?? (st.last === 1 ? 1 : 0));
+const revOf = (st) => st.rev ?? st.at ?? 0;
+const dueDay = (st) => dayNo(revOf(st)) + REVIEW_GAP[lvOf(st)];
+const isDue = (st) => !!(st && st.n) && dayNo(Date.now()) >= dueDay(st);
+const dueText = (st) => { const d = dueDay(st) - dayNo(Date.now()); return d <= 0 ? "今日" : d === 1 ? "明日" : `${fmtDate(Date.now() + d * 86400000)}ごろ`; };
+const dueAll = () => DB.order.filter((id) => isDue(S.stats[id]));
+/* 復習に出す順：予想度↓ → 間違えた問題 → 長く空いている順。同じ小問・同じテーマは続けて出す */
+function dueIds(n) {
+  const all = dueAll(), star = (id) => fcOf(id)?.star || 0, pos = Object.fromEntries(DB.order.map((id, i) => [id, i]));
+  all.sort((a, b) => star(b) - star(a) || lvOf(S.stats[a]) - lvOf(S.stats[b]) || dueDay(S.stats[a]) - dueDay(S.stats[b]) || pos[a] - pos[b]);
+  const out = [], used = new Set();
+  for (const id of all) {
+    if (out.length >= n) break;
+    const pk = partKey(DB.items[id]); if (used.has(pk)) continue; used.add(pk);
+    out.push(...all.filter((x) => partKey(DB.items[x]) === pk).sort((a, b) => pos[a] - pos[b]));
+  }
+  return byTheme(out);
+}
+/* 同じテーマの問題を続けて出す（テーマの順は最初に選ばれた順） */
+function byTheme(ids) {
+  const rank = {}; ids.forEach((id) => { const t = DB.items[id].theme || "?"; if (!(t in rank)) rank[t] = Object.keys(rank).length; });
+  const at = Object.fromEntries(ids.map((id, i) => [id, i]));
+  return ids.slice().sort((a, b) => rank[DB.items[a].theme || "?"] - rank[DB.items[b].theme || "?"] || at[a] - at[b]);
+}
+
+/* ---------- 選択肢の並び替え（2回目から） ----------
+   s.perm[小問] = 表示順に並べた元の番号の配列（0 = 元の順のまま）。解答・正答は常に元の番号で保存し、表示と解説の①②だけ読み替える。
+   計算（数値の選択肢）・Ａ〜Ｃの組合せ・図の番号に①②を使う小問・本番モードは並び替えない */
+const permKey = (I) => (I.it.options ? I.id : partKey(I));
+function canShuffle(I) {
+  if (I.options === ABC_OPTIONS || I.options.length < 3 || I.options.every((o) => /[0-9０-９]/.test(o) && o.length <= 14)) return false;
+  const its = I.it.options ? [I.it] : I.p.items;
+  return !/[①-⑳]/.test([I.p.intro, I.p.text, I.it.text, ...I.options].join("")) && !its.some((it) => /[①-⑳][0-9０-９]/.test(it.exp || ""));
+}
+function permFor(s, I) {
+  if (s.kind === "exam") return null;
+  s.perm = s.perm || {};
+  const k = permKey(I);
+  if (!(k in s.perm)) {
+    const again = (I.it.options ? [I.id] : I.p.items.map((it) => `${partKey(I)}-${it.label}`)).some((x) => S.stats[x]);
+    s.perm[k] = again && canShuffle(I) ? shuffled(I.options.length) : 0;
+    save();
+  }
+  return s.perm[k] || null;
+}
+function shuffled(n) {
+  const a = Array.from({ length: n }, (_, i) => i + 1);
+  do { for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } } while (a.every((x, i) => x === i + 1));
+  return a;
+}
+const shownNo = (P, n) => (P ? P.indexOf(n) + 1 : n);
+const circ = (P, n) => CIRC[shownNo(P, n) - 1];
+/* 解説の①②を表示中の番号に読み替え、「①：…」の行は番号順に並べ直す。「問１(４)①」のような他の回の番号はそのまま */
+function remapExp(exp, P) {
+  if (!P || !exp) return exp || "";
+  const lines = exp.replace(/(問[0-9０-９]+\s*[(（][0-9０-９]+[)）]\s*)?([①-⑳](?:[〜～・、][①-⑳])*)/g, (m, ref, run) => {
+    if (ref) return m;
+    const ns = []; run.split(/([〜～・、])/).forEach((x, i, a) => {
+      if (i % 2) return; const v = CIRC.indexOf(x) + 1;
+      if (/[〜～]/.test(a[i - 1] || "")) for (let k = ns[ns.length - 1] + 1; k < v; k++) ns.push(k);
+      ns.push(v);
+    });
+    if (ns.some((v) => v > P.length)) return m;
+    return ns.map((v) => shownNo(P, v)).sort((a, b) => a - b).map((v) => CIRC[v - 1]).join("・");
+  }).split("\n");
+  const head = (l) => /^[①-⑳][①-⑳・]*：/.test(l), out = [];
+  for (let i = 0; i < lines.length;) {
+    let j = i; while (j < lines.length && head(lines[j])) j++;
+    if (j > i) { out.push(...lines.slice(i, j).sort((a, b) => CIRC.indexOf(a[0]) - CIRC.indexOf(b[0]))); i = j; } else out.push(lines[i++]);
+  }
+  return out.join("\n");
+}
+
+/* ---------- 言い換えひっかけ（○×） ----------
+   S.pairs[id] は問題と同じ記録＋ side（最後に見せた側）。次は反対側を見せるので、習熟＝正誤の両方を見分けられた */
+function pairItem(part) { return DB.order.find((id) => partKey(DB.items[id]) === part); }
+const pairMastered = (p) => streakOf(S.pairs[p.id]) >= 2;
+function pairPick(n) {
+  const cat = (p) => { const st = S.pairs[p.id]; return !st ? 1 : isDue(st) ? 0 : !pairMastered(p) ? 2 : 3; };
+  const star = (p) => fcOf(pairItem(p.ng.part))?.star || 0;
+  return DB.pairs.map((p) => ({ p, c: cat(p), s: star(p), at: S.pairs[p.id]?.at || 0, r: Math.random() }))
+    .sort((a, b) => a.c - b.c || (a.c > 1 ? a.at - b.at : 0) || b.s - a.s || a.r - b.r).slice(0, n).map((x) => x.p);
+}
+function startPairs() {
+  const ps = pairPick(10); if (!ps.length) return;
+  View.pair = { list: ps.map((p) => ({ p, side: S.pairs[p.id] ? (S.pairs[p.id].side === "ng" ? "ok" : "ng") : Math.random() < 0.5 ? "ng" : "ok", ans: null })), i: 0 };
+  Object.assign(View, { name: "pair", key: null }); render(); window.scrollTo(0, 0);
+}
+function answerPair(ans) {
+  const c = View.pair.list[View.pair.i]; if (!c || c.ans) return;
+  c.ans = ans;
+  S.pairs[c.p.id] = Object.assign(grade(S.pairs[c.p.id] || { n: 0, c: 0 }, ans === c.side), { side: c.side });
+  save(); render();
+  document.querySelector(".feedback")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function nextPair() { View.pair.i++; render(); window.scrollTo(0, 0); }
+function renderPair() {
+  const L = View.pair && View.pair.list; if (!L) return goHome();
+  const i = View.pair.i, bar = (n) => `<div class="runbar"><button class="btn sm ghost" data-act="home">戻る</button><div class="title"><b>言い換えひっかけ ○×</b><span class="muted"><span class="num">${Math.min(n, L.length)}</span> / <span class="num">${L.length}</span></span></div></div><div class="progress"><i style="width:${pct(n, L.length)}%"></i></div>`;
+  const src = (part) => { const I = DB.items[pairItem(part)]; return `${shortLabel(I.exam.label)} 問${I.q.no}(${I.p.no})`; };
+  const seg = (x, on) => x.seg.map(([t, f]) => (f && on ? `<mark>${esc(t)}</mark>` : esc(t))).join("");
+  if (i >= L.length) {
+    const ok = L.filter((c) => c.ans === c.side).length, ng = L.filter((c) => c.ans !== c.side);
+    $app.innerHTML = bar(L.length) + `<section class="section" style="margin-top:0"><div class="scorebig"><span class="n">${ok}</span><span class="muted">/ ${L.length} 正解</span></div>
+      <div class="small muted">習熟 ${DB.pairs.filter(pairMastered).length} / ${DB.pairs.length}組（正しい文・誤った文の両方を続けて見分けると習熟）</div>
+      <div class="row"><button class="btn accent" data-act="pairs">次の10問</button><button class="btn" data-act="home">ホームへ</button></div></section>
+      ${ng.length ? `<section class="section"><div class="section-head"><h2>見分けられなかった組</h2></div>${ng.map((c) => pairCompare(c.p, seg, src)).join("")}</section>` : ""}`;
+    return;
+  }
+  const c = L[i], ok = c.ans === c.side, ngSide = c.side === "ng";
+  const btn = (v, m, t) => `<button class="oxb ${v}${c.ans ? (v === c.side ? " right" : v === c.ans ? " wrong" : " dim") : ""}" data-act="ox" data-v="${v}" ${c.ans ? "disabled" : ""}><b>${m}</b><span>${t}</span></button>`;
+  const th = DB.items[pairItem(c.p.ng.part)].theme;
+  $app.innerHTML = bar(i + 1) + `<div class="stack">
+    <div class="qhead"><div class="qno">この記述は正しい？</div><span class="small muted">${esc(themeName(th) || "")}</span></div>
+    <div class="qtext"><p>${seg(c.p[c.side], false)}</p></div>
+    <div class="ox">${btn("ok", "○", "正しい")}${btn("ng", "×", "誤り")}</div>
+    ${c.ans ? `<div class="feedback ${ok ? "ok" : "ng"}"><div class="verdict">${ok ? "正解" : "不正解"}　<span class="small" style="color:var(--ink);font-weight:400">この記述は「${ngSide ? "誤り" : "正しい"}」</span></div>
+      <div class="exp">${esc(c.p.why)}</div>
+      <div class="small muted">${pairMastered(c.p) ? `<span class="mastered">習熟（両方を見分けられました）</span>　` : ""}次の復習：${dueText(S.pairs[c.p.id])}</div></div>
+      ${pairCompare(c.p, seg, src)}${noteHTML(th, false)}` : ""}</div>
+    <div class="bottombar"><div class="in"><span class="small muted">${c.ans ? "" : "○か×を選ぶと、よく似た正誤の2文を並べて表示します"}</span><span class="grow"></span>${c.ans ? `<button class="btn ${i === L.length - 1 ? "accent" : "primary"}" data-act="pairnext">${i === L.length - 1 ? "結果を見る" : "次の問題"}</button>` : ""}</div></div>`;
+}
+const pairCompare = (p, seg, src) => `<div class="cmp"><div class="ch">2つの文の違い <span class="small muted">色の部分</span></div>
+  <div class="c ng"><span class="lb">誤</span><div><p>${seg(p.ng, true)}</p><span class="small muted">${esc(src(p.ng.part))}</span></div></div>
+  <div class="c ok"><span class="lb">正</span><div><p>${seg(p.ok, true)}</p><span class="small muted">${esc(src(p.ok.part))}</span></div></div></div>`;
 /* 習熟：2回続けて正解。streak の無い古い記録は「最後が正解なら1回」とみなす */
 const streakOf = (st) => (st ? (st.streak ?? (st.last === 1 ? 1 : 0)) : 0);
 const isMastered = (id) => streakOf(S.stats[id]) >= 2;
@@ -476,10 +639,7 @@ function quickIds(n) {
     const pk = partKey(DB.items[id]); if (used.has(pk)) continue; used.add(pk);
     DB.order.forEach((x) => { if (partKey(DB.items[x]) === pk && !isMastered(x)) out.push(x); });
   }
-  // 同じテーマの問題を続けて出す（テーマの順は最初に選ばれた順）
-  const rank = {}; out.forEach((id) => { const t = DB.items[id].theme || "?"; if (!(t in rank)) rank[t] = Object.keys(rank).length; });
-  const at = Object.fromEntries(out.map((id, i) => [id, i]));
-  return out.sort((a, b) => rank[DB.items[a].theme || "?"] - rank[DB.items[b].theme || "?"] || at[a] - at[b]);
+  return byTheme(out);
 }
 // 週末に固めるテーマ：要点カードの優先順（初出の小問の配点が多い順）で、習熟しきっていないものを先に
 function focusThemes(n) {
@@ -594,6 +754,13 @@ function startReview(type, param) {
     newSession("review:quick", "review", `すきま学習（${ids.length}問）`, ids, { origin: "home" });
     return openRunner("review:quick");
   }
+  else if (type === "due") {
+    const cur = S.sessions["review:due"];
+    if (cur && cur.ids.some((id) => !cur.checked[id])) return openRunner("review:due"); // 途中のものは続きから
+    ids = dueIds(DUE_MAX); if (!ids.length) return;
+    newSession("review:due", "review", `忘れた頃の復習（${ids.length}問）`, ids, { origin: "home" });
+    return openRunner("review:due");
+  }
   else if (type === "theme" || type === "pack") {
     const key = `review:${type}:${param}`;
     if (S.sessions[key]) return openRunner(key); // 途中のものは続きから
@@ -625,6 +792,7 @@ function render() {
   else if (View.name === "result") renderResult();
   else if (View.name === "themes") renderThemes();
   else if (View.name === "note") renderNote();
+  else if (View.name === "pair") renderPair();
 }
 function renderNote() {
   const t = View.theme; if (!hasNote(t)) return goHome();
@@ -789,10 +957,24 @@ function repeatHTML() {
   const b = r.backtest; if (!b.picked) return "";
   return `<div class="rep small"><b>次回の再出題 見込み 約${Math.round(r.expected)}小問</b>（過去問とほぼ同じ問題）。直近${b.rounds}回で試すと、直前パック「再出題の見込みが高い問題」と同じ選び方（毎回約${Math.round(b.picked / b.rounds)}小問）に、実際の再出題の<b>${pct(b.hit, b.rep)}%</b>が入りました。</div>`;
 }
+/* 今日の学習のいちばん上：復習の日が来た問題 */
+function dueHTML() {
+  const d = dueAll().length, cur = S.sessions["review:due"], open = cur && cur.ids.some((id) => !cur.checked[id]);
+  if (!d && !open) {
+    if (!Object.keys(S.stats).length) return "";
+    const next = Math.min(...DB.order.filter((id) => S.stats[id]).map((id) => dueDay(S.stats[id]))), k = next - dayNo(Date.now());
+    return `<div class="due none"><div class="fh">忘れた頃の復習</div><div class="small muted">今日の分はありません。次は${k === 1 ? "明日" : ` ${fmtDate(Date.now() + k * 86400000)} `}です。</div></div>`;
+  }
+  const n = open ? cur.ids.filter((id) => !cur.checked[id]).length : dueIds(DUE_MAX).length;
+  return `<div class="due"><div class="db"><div class="fh">まず、忘れた頃の復習</div><div class="small muted">復習の日が来た問題 <b class="num">${d}</b>問${d > n ? `。出題予想の高い順に${n}問ずつ` : ""}（間違えたら翌日、正解なら3日・7日・14日後）</div></div>
+    <button class="btn lg accent" data-act="due">${open ? `続きの ${n}問` : `${n}問を復習`}</button></div>`;
+}
 function todayHTML() {
   if (!DB.fc && !DB.themes.length) return "";
-  let h = `<section class="section"><div class="today"><div><h2>今日の学習</h2>`;
+  let h = `<section class="section"><div class="today"><h2>今日の学習</h2>`;
+  h += dueHTML() + `<div>`;
   if (DB.fc) {
+    h += `<div class="fh">すきま学習</div>`;
     const avail = quickIds(1).length > 0, mb = masteryByStar(), q = S.sessions["review:quick"];
     const allDone = mb[3].t > 0 && mb[3].m === mb[3].t && mb[2].m === mb[2].t && mb[1].m === mb[1].t;
     h += `<div class="lead">出題予想が高く、まだ習熟していない問題から出します（2回続けて正解で習熟）。</div></div>
@@ -800,10 +982,17 @@ function todayHTML() {
         : allDone ? `<div class="empty">予想の高い問題はすべて習熟しました。間違えた問題の復習や本番モードで仕上げましょう。</div>`
         : `<div class="empty">出題予想のデータが問題と合っていません。tools/forecast.py で作り直してください。</div>`}
       ${q ? `<div class="small muted">途中のすきま学習は上の「続きから」で再開できます（新しく始めると置き換わります）。</div>` : ""}
+      <details class="fold fcfold"><summary>予想が高い問題の習熟 <b class="num">${mb[3].m}/${mb[3].t}</b><span class="muted">・内訳</span></summary>
       ${repeatHTML()}
-      <div class="small muted" style="margin-bottom:-6px">出題予想別の習熟（丸の数＝予想の高さ）</div>
-      <div class="mastery">${[3, 2, 1].map((n) => `${fcMark(n)}<span class="bar ${mb[n].t && mb[n].m === mb[n].t ? "ok" : ""}"><i style="width:${pct(mb[n].m, mb[n].t)}%"></i></span><span class="cnt">習熟 <b>${mb[n].m}</b> / ${mb[n].t}</span>`).join("")}</div>`;
+      <div class="small muted" style="margin:10px 0 6px">出題予想別の習熟（丸の数＝予想の高さ）</div>
+      <div class="mastery">${[3, 2, 1].map((n) => `${fcMark(n)}<span class="bar ${mb[n].t && mb[n].m === mb[n].t ? "ok" : ""}"><i style="width:${pct(mb[n].m, mb[n].t)}%"></i></span><span class="cnt">習熟 <b>${mb[n].m}</b> / ${mb[n].t}</span>`).join("")}</div></details>`;
   } else h += `</div>`;
+  if (DB.pairs.length) {
+    const m = DB.pairs.filter(pairMastered).length, d = DB.pairs.filter((p) => isDue(S.pairs[p.id])).length;
+    h += `<div class="focus"><div class="fh">言い換えひっかけ ○×</div>
+      <div class="small muted">過去問で、ほぼ同じ文なのに正誤が逆になった${DB.pairs.length}組。言葉の入れ替えに気づく練習です。</div>
+      <div class="frow2"><span class="fm"><span class="bar ${m === DB.pairs.length ? "ok" : ""}"><i style="width:${pct(m, DB.pairs.length)}%"></i></span><span class="small muted num">習熟 ${m}/${DB.pairs.length}${d ? `・復習 ${d}` : ""}</span></span><button class="btn" data-act="pairs">10問解く</button></div></div>`;
+  }
   const ft = focusThemes(3);
   if (ft.length) {
     h += `<div class="focus"><div class="fh">週末に：テーマで固める</div>
@@ -908,7 +1097,7 @@ function renderText(str, I, s, extraCls = "") {
     const html = esc(line).replace(/\{([^}]+)\}/g, (_, lab) => {
       const id = prefix + lab;
       const a = s.answers[id];
-      const pick = a && lab !== I.label && (s.kind === "exam" || s.checked[id]) ? `<span class="pick">${CIRC[a - 1]}</span>` : "";
+      const pick = a && lab !== I.label && (s.kind === "exam" || s.checked[id]) ? `<span class="pick">${circ(permFor(s, DB.items[id] || I), a)}</span>` : "";
       return `<span class="blank ${lab === I.label ? "cur" : ""}">(${esc(lab)})${pick}</span>`;
     });
     const cls = [li === 0 ? extraCls : "", /^([ＡＢＣＤ]　|\([ⅰⅱⅲⅳ]\)|[ⓐⓑⓒⓓⓔ])/.test(line) ? "stmt" : ""].filter(Boolean).join(" ");
@@ -946,14 +1135,15 @@ function renderRunner() {
       ${I.it.text ? renderText(I.it.text, I, s) : ""}
     </div>`;
 
-  const short = I.options.every((o) => o.length <= 14);
+  const short = I.options.every((o) => o.length <= 14), P = permFor(s, I);
+  if (P) h += `<div class="small muted shuf">2回目以降なので、選択肢の順番を変えています</div>`;
   h += `<div class="choices ${short ? "grid" : ""}" role="radiogroup" aria-label="解答群">`;
-  I.options.forEach((o, i) => {
-    const n = i + 1;
+  I.options.forEach((_, i) => {
+    const n = P ? P[i] : i + 1, o = I.options[n - 1];   // n = 元の番号、i + 1 = 表示の番号
     let cls = "choice";
     if (chosen === n) cls += " sel";
     if (checked) { if (n === I.answer) cls += " right"; else if (chosen === n) cls += " wrong"; }
-    h += `<button class="${cls}" data-act="pick" data-n="${n}" role="radio" aria-checked="${chosen === n}" ${checked ? "disabled" : ""}><span class="bubble">${n}</span><span class="txt">${esc(o)}</span></button>`;
+    h += `<button class="${cls}" data-act="pick" data-n="${n}" role="radio" aria-checked="${chosen === n}" ${checked ? "disabled" : ""}><span class="bubble">${i + 1}</span><span class="txt">${esc(o)}</span></button>`;
   });
   h += `</div>`;
 
@@ -961,9 +1151,9 @@ function renderRunner() {
     const ok = s.answers[id] === I.answer;
     const st = S.stats[id];
     h += `<div class="feedback ${ok ? "ok" : "ng"}">
-      <div class="verdict">${ok ? "正解" : "不正解"}　<span class="small" style="color:var(--ink);font-weight:400">正答 ${CIRC[I.answer - 1]} ${esc(I.options[I.answer - 1].length > 24 ? "" : I.options[I.answer - 1])}${ok ? "" : `／あなたの解答 ${CIRC[s.answers[id] - 1]}`}</span></div>
-      <div class="exp">${esc(I.it.exp)}</div>
-      ${st ? `<div class="small muted">この問題の通算：${st.c} / ${st.n} 正解　${isMastered(id) ? `<span class="mastered">習熟（2回続けて正解）</span>` : ok ? "あと1回続けて正解で習熟" : ""}</div>` : ""}
+      <div class="verdict">${ok ? "正解" : "不正解"}　<span class="small" style="color:var(--ink);font-weight:400">正答 ${circ(P, I.answer)} ${esc(I.options[I.answer - 1].length > 24 ? "" : I.options[I.answer - 1])}${ok ? "" : `／あなたの解答 ${circ(P, s.answers[id])}`}</span></div>
+      <div class="exp">${esc(remapExp(I.it.exp, P))}</div>
+      ${st ? `<div class="small muted">この問題の通算：${st.c} / ${st.n} 正解　${isMastered(id) ? `<span class="mastered">習熟（2回続けて正解）</span>` : ok ? "あと1回続けて正解で習熟" : ""}　次の復習：${dueText(st)}</div>` : ""}
     </div>${noteHTML(I.theme, !ok || s.ids.some((x) => x !== id && s.checked[x] && partKey(DB.items[x]) === partKey(I) && s.answers[x] !== DB.items[x].answer))}`;
   }
   h += `</div>`;
@@ -1079,7 +1269,7 @@ function finishPractice() {
   s.ids.forEach((id) => { const I = DB.items[id]; if (!I) return; answers[id] = s.answers[id] ?? null; max += I.points; if (s.answers[id] === I.answer) { correct++; score += I.points; } });
   delete S.sessions[s.key];
   save();
-  Object.assign(View, { name: "result", result: { kind: s.kind, title: s.title, examId: s.examId, origin: s.origin, entry: { at: Date.now(), answers, correct, n: s.ids.length, score, max } }, key: null, filter: "all" });
+  Object.assign(View, { name: "result", result: { kind: s.kind, title: s.title, examId: s.examId, origin: s.origin, entry: { at: Date.now(), answers, correct, n: s.ids.length, score, max, perm: s.perm } }, key: null, filter: "all" });
   render(); window.scrollTo(0, 0);
 }
 
@@ -1104,9 +1294,9 @@ function renderResult() {
     <div class="filters"><button data-act="filter" data-f="all" aria-pressed="${View.filter === "all"}">すべて（${ids.length}）</button><button data-act="filter" data-f="wrong" aria-pressed="${View.filter === "wrong"}">不正解（${wrong.length}）</button></div>
     <div class="rlist">`;
   (View.filter === "wrong" ? wrong : ids).forEach((id) => {
-    const I = DB.items[id]; const a = e.answers[id]; const ok = a === I.answer;
-    h += `<details><summary><span class="mark ${ok ? "ok" : "ng"}">${ok ? "○" : "×"}</span><span>問${I.q.no}(${I.p.no}) ${esc(I.label)}</span><span class="small muted">あなた ${a ? CIRC[a - 1] : "未解答"}　正答 ${CIRC[I.answer - 1]}</span></summary>
-      <div class="body"><div class="small"><b>正答 ${CIRC[I.answer - 1]}</b> ${esc(I.options[I.answer - 1])}</div>${I.it.verify ? `<div><span class="verify">解説要確認</span></div>` : ""}<div class="exp small">${esc(I.it.exp)}</div></div></details>`;
+    const I = DB.items[id]; const a = e.answers[id]; const ok = a === I.answer; const P = (e.perm && e.perm[permKey(I)]) || null;
+    h += `<details><summary><span class="mark ${ok ? "ok" : "ng"}">${ok ? "○" : "×"}</span><span>問${I.q.no}(${I.p.no}) ${esc(I.label)}</span><span class="small muted">あなた ${a ? circ(P, a) : "未解答"}　正答 ${circ(P, I.answer)}</span></summary>
+      <div class="body"><div class="small"><b>正答 ${circ(P, I.answer)}</b> ${esc(I.options[I.answer - 1])}</div>${I.it.verify ? `<div><span class="verify">解説要確認</span></div>` : ""}<div class="exp small">${esc(remapExp(I.it.exp, P))}</div></div></details>`;
   });
   h += `</div></section>`;
   $app.innerHTML = h;
@@ -1145,6 +1335,10 @@ $app.addEventListener("click", (ev) => {
     case "pause": if (s) { s.updatedAt = Date.now(); save(); } return goOrigin(s && s.origin);
     case "back": return goOrigin(View.result && View.result.origin);
     case "quick": return startReview("quick", +t.dataset.n);
+    case "due": return startReview("due");
+    case "pairs": return startPairs();
+    case "ox": return answerPair(t.dataset.v);
+    case "pairnext": return nextPair();
     case "pick": {
       const n = +t.dataset.n;
       if (s.kind === "exam") { s.answers[s.ids[s.idx]] = n; s.updatedAt = Date.now(); save(); }
@@ -1177,13 +1371,20 @@ $app.addEventListener("click", (ev) => {
   }
 });
 document.addEventListener("keydown", (ev) => {
+  if (View.name === "pair") {
+    const c = View.pair.list[View.pair.i]; if (!c) return;
+    if (!c.ans && (ev.key === "1" || ev.key === "2")) answerPair(ev.key === "1" ? "ok" : "ng");
+    else if (c.ans && ev.key === "ArrowRight") nextPair();
+    return;
+  }
   if (View.name !== "run" || View.nav) return;
   if (ev.key === "Escape") return;
   const s = curSession(); if (!s) return;
   const n = parseInt(ev.key, 10);
   const I = DB.items[s.ids[s.idx]];
   if (n >= 1 && n <= 9 && n <= I.options.length && !(s.kind !== "exam" && s.checked[I.id])) {
-    if (s.kind === "exam") { s.answers[I.id] = n; save(); } else View.sel = n;
+    const P = permFor(s, I), v = P ? P[n - 1] : n;
+    if (s.kind === "exam") { s.answers[I.id] = v; save(); } else View.sel = v;
     render();
   } else if (ev.key === "ArrowRight" && s.idx < s.ids.length - 1 && (s.kind === "exam" || s.checked[I.id])) move(s.idx + 1);
   else if (ev.key === "ArrowLeft" && s.idx > 0) move(s.idx - 1);
